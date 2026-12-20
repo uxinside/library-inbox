@@ -388,7 +388,7 @@ document.addEventListener('click', e => {
     <dl class="dl">${[['출판사',b.pub],['주제',b.genre],['ISBN',b.isbn],['들인 날',dot(b.in)],['시작',dot(b.start)],['진도',progTxt(b)],['완독',dot(b.done)]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
     <div class="row">${acts}</div>
     <div class="row" id="progRow" hidden><input id="pgNow" type="number" inputmode="numeric" placeholder="지금 쪽" style="flex:1;min-width:0"><input id="pgAll" type="number" inputmode="numeric" placeholder="전체 쪽수" value="${b.pages||''}" style="flex:1;min-width:0"><button class="btn acc" type="button" id="pgGo">기록</button></div>
-    <div class="row" id="rateRow" hidden><span style="align-self:center;color:var(--mute);font-size:13px;font-weight:700">만족도</span>${[0.6,0.7,0.8,0.9,1].map(r=>`<button class="btn" type="button" data-rate="${r}" style="min-width:48px;padding:0 10px">${r}</button>`).join('')}<button class="btn" type="button" data-rate="">건너뛰기</button></div>
+    <div class="row" id="rateRow" hidden><span style="align-self:center;color:var(--mute);font-size:13px;font-weight:700">만족도(10점)</span>${[0.6,0.7,0.8,0.85,0.9,0.95,1].map(r=>`<button class="btn" type="button" data-rate="${r}" style="min-width:44px;padding:0 8px">${Math.round(r*100)/10}</button>`).join('')}<button class="btn" type="button" data-rate="">건너뛰기</button></div>
     <div class="row"><button class="btn grow" type="button" data-close>닫기</button></div>
     <p>오늘 날짜로 기록하고, 다음 동기화 때 작은 도서관 앱에 들어가요.</p>`);
   const today = new Date(Date.now() + 9*3600e3).toISOString().slice(0,10);
