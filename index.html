@@ -19,6 +19,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 .app{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh}
+.stage{min-height:0}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px}
 header h1{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
 header h1 i{width:26px;height:26px;border-radius:8px;background:var(--acc);display:grid;place-items:center}
@@ -46,7 +47,7 @@ video{width:100%;height:100%;object-fit:cover;display:block}
 .modes label input{position:absolute;opacity:0;pointer-events:none}
 .modes span{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14px;color:var(--mute);white-space:nowrap}
 .modes input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 18px calc(14px + env(safe-area-inset-bottom,0px))}
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 18px 10px}
 .shot{width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.2)}
 .shot:active{background:#fff}
 .side{font-size:13px;font-weight:700;color:var(--mute);background:none;border:0;justify-self:start;min-height:44px}
@@ -65,34 +66,84 @@ video{width:100%;height:100%;object-fit:cover;display:block}
 .list small{color:var(--mute);font-size:12px}
 .setup{display:grid;gap:12px;padding:24px 20px;max-width:520px;margin:0 auto}
 .setup input{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;width:100%}
+.views{min-height:0;position:relative}
+.view{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.view[hidden]{display:none}
+#vScan{display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}#vScan[hidden]{display:none}
+.pad{padding:4px 16px 24px}
+.hello{color:var(--mute);font-size:13px;font-weight:700;margin:6px 0 2px}
+.big{font-size:30px;font-weight:800;letter-spacing:-.04em;margin:0 0 14px;line-height:1.15}
+.big em{font-style:normal;color:var(--acc)}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.kp div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.kp b{display:block;font-size:20px;font-weight:800}.kp span{font-size:11px;color:var(--mute);font-weight:700}
+.cta{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border-radius:18px;border:0;background:var(--acc);color:#fff;text-align:left;margin-bottom:10px}
+.cta i{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
+.cta b{display:block;font-size:17px}.cta small{display:block;opacity:.85;font-size:13px}
+.qbanner{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#2a2412;border:1px solid #4a3d16;color:#fcd98a;border-radius:14px;padding:12px 14px;font-size:14px;font-weight:700;margin-bottom:10px;width:100%;text-align:left}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 8px}
+.sec h2{margin:0;font-size:17px;letter-spacing:-.02em}.sec button{background:none;border:0;color:var(--mute);font-size:13px;font-weight:700}
+.tiles{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+.tile{flex:none;width:92px;background:none;border:0;padding:0;text-align:left}
+.tile .cv{width:92px;height:132px;border-radius:10px;display:flex;align-items:flex-end;padding:8px;font-weight:800;font-size:13px;line-height:1.25;color:#fff;overflow:hidden;word-break:keep-all}
+.tile small{display:block;color:var(--mute);font-size:11px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rows{list-style:none;margin:0;padding:0;display:grid}
+.rows li button{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;text-align:left}
+.rows .cv{width:38px;height:54px;border-radius:6px;display:grid;place-items:center;font-weight:800;color:#fff}
+.rows b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rows small{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rows .st{font-size:12px;font-weight:700;color:var(--mute)}
+.empty{color:var(--mute);font-size:14px;padding:8px 0}
+.search{position:sticky;top:0;background:var(--bg);padding:6px 0 10px;z-index:2}
+.search input{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px}
+.chips button{flex:none;min-height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-weight:700;font-size:13px}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav.tabs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs button{background:none;border:0;color:var(--mute);font-size:11px;font-weight:700;display:grid;justify-items:center;gap:3px;padding:9px 0 8px}
+nav.tabs button[aria-current=page]{color:var(--ink)}nav.tabs button[aria-current=page] svg{color:var(--acc)}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}.dl dt{color:var(--mute)}.dl dd{margin:0}
 .nocam{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mute);font-weight:600}
 </style>
 </head>
 <body>
 <div class="app" id="app">
   <header>
-    <h1><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 4v16M10 4v16M15 5l4 15"/></svg></i>작은 도서관 입고</h1>
+    <h1><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 4v16M10 4v16M15 5l4 15"/></svg></i>작은 도서관</h1>
     <button class="q" id="qBtn" type="button">보낼 것 <b id="qN">0</b></button>
   </header>
+  <div class="views">
+    <section class="view" id="vHome"><div class="pad" id="home"></div></section>
+    <section class="view" id="vScan" hidden>
   <div class="stage" id="stage">
-    <video id="v" playsinline muted autoplay></video>
-    <div class="frame" id="frame"></div>
-    <p class="hint" id="hint">카메라를 켜는 중…</p>
-    <div class="card" id="card" hidden></div>
-  </div>
-  <div>
-    <div class="modes" id="modes" role="radiogroup" aria-label="기록 종류">
-      <label><input type="radio" name="m" value="구입" checked><span>샀어요</span></label>
-      <label><input type="radio" name="m" value="증정"><span>선물·받음</span></label>
-      <label><input type="radio" name="m" value="위시"><span>위시</span></label>
-      <label><input type="radio" name="m" value="확인"><span>있나 확인</span></label>
+      <video id="v" playsinline muted autoplay></video>
+      <div class="frame" id="frame"></div>
+      <p class="hint" id="hint">카메라를 켜는 중…</p>
+      <div class="card" id="card" hidden></div>
     </div>
-    <div class="bar">
-      <button class="side" id="findBtn" type="button">제목으로 찾기</button>
-      <button class="shot" id="shot" type="button" aria-label="표지·책등 찍기"></button>
-      <button class="side r" id="libBtn" type="button">서재 목록</button>
+    <div>
+      <div class="modes" id="modes" role="radiogroup" aria-label="기록 종류">
+        <label><input type="radio" name="m" value="구입" checked><span>샀어요</span></label>
+        <label><input type="radio" name="m" value="증정"><span>선물·받음</span></label>
+        <label><input type="radio" name="m" value="위시"><span>위시</span></label>
+        <label><input type="radio" name="m" value="확인"><span>있나 확인</span></label>
+      </div>
+      <div class="bar">
+        <button class="side" id="findBtn" type="button">제목으로 찾기</button>
+        <button class="shot" id="shot" type="button" aria-label="표지·책등 찍기"></button>
+        <button class="side r" id="libBtn" type="button">목록 새로 받기</button>
+      </div>
     </div>
+    </section>
+    <section class="view" id="vShelf" hidden><div class="pad">
+      <div class="search"><input type="search" id="sq" placeholder="제목, 저자, 출판사" autocomplete="off"><div class="chips" id="schips"></div></div>
+      <ul class="rows" id="srows"></ul><button class="btn" id="smore" type="button" hidden style="width:100%;margin-top:10px">더 보기</button>
+    </div></section>
   </div>
+  <nav class="tabs" aria-label="화면">
+    <button type="button" data-tab="vHome" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg>홈</button>
+    <button type="button" data-tab="vScan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>책 찍기</button>
+    <button type="button" data-tab="vShelf"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4v16M10 4v16M15 5l4 15"/></svg>서재</button>
+  </nav>
 </div>
 <div class="sheet" id="sheet" hidden><div id="sheetBody"></div></div>
 <div class="toast" id="toast" hidden></div>
@@ -139,8 +190,11 @@ async function flush(){
 function enqueue(item){ Q.push({ id:nid(), at:new Date().toISOString(), ...item }); saveQ(); flush(); }
 
 // ---------- camera + barcode
-const V = $('#v'); let detector = null, zx = false, busy = false, lastIsbn = '', lastAt = 0, paused = false;
+const V = $('#v'); let detector = null, zx = false, busy = false, lastIsbn = '', lastAt = 0, paused = false, camTimer = null, camReady = false;
+function stopCam(){ clearInterval(camTimer); camTimer = null; V.srcObject?.getTracks().forEach(t => t.stop()); V.srcObject = null; }
 async function startCam(){
+  if (V.srcObject) return;
+  $('#stage .nocam')?.remove(); $('#hint').hidden = false; $('#hint').textContent = '카메라를 켜는 중…';
   try {
     const st = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080} }, audio:false });
     V.srcObject = st; await V.play();
@@ -148,13 +202,15 @@ async function startCam(){
     $('#stage').insertAdjacentHTML('beforeend', `<div class="nocam">카메라를 켤 수 없어요.<br>브라우저 설정에서 이 사이트의 카메라를 허용해 주세요.</div>`);
     $('#hint').hidden = true; return;
   }
+  if (camReady) { $('#hint').textContent = '뒷표지 바코드를 틀 안에 비춰요'; camTimer = setInterval(tick, 280); return; }
+  camReady = true;
   if ('BarcodeDetector' in window) { try { if ((await BarcodeDetector.getSupportedFormats()).includes('ean_13')) detector = new BarcodeDetector({formats:['ean_13']}); } catch {} }
   if (!detector && window.ZXingWASM) {
     ZXingWASM.prepareZXingModule({ overrides:{ locateFile:(p, pre) => p.endsWith('.wasm') ? 'zxing_reader.wasm' : pre + p } });
     zx = true;
   }
   $('#hint').textContent = '뒷표지 바코드를 틀 안에 비춰요';
-  setInterval(tick, 280);
+  camTimer = setInterval(tick, 280);
 }
 const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently:true });
 async function tick(){
@@ -227,7 +283,7 @@ $('#shot').addEventListener('click', async () => {
 
 // ---------- sheets: queue, search, library
 function openSheet(html){ $('#sheetBody').innerHTML = html; $('#sheet').hidden = false; paused = true; }
-function closeSheet(){ $('#sheet').hidden = true; if ($('#card').hidden) paused = false; }
+function closeSheet(){ $('#sheet').hidden = true; if ($('#card').hidden) paused = false; if (!$('#vHome').hidden) renderHome(); }
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet' || e.target.closest('[data-close]')) closeSheet(); });
 $('#qBtn').addEventListener('click', () => openSheet(`<h2>보낼 것 ${Q.length}건</h2><p>${navigator.onLine ? '연결되면 바로 구글 시트로 보내요.' : '오프라인이에요. 연결되면 보내요.'}</p>
   <ul class="list">${Q.map(x => `<li>${x.photo?`<img src="${x.photo}" alt="">`:'<span></span>'}<div><b>${esc(x.title || (x.isbn ? 'ISBN '+x.isbn : '사진'))}</b><small>${esc(x.kind)} · ${esc(new Date(x.at).toLocaleString('ko-KR'))}</small></div><button class="btn" type="button" data-del="${x.id}">빼기</button></li>`).join('') || '<p>모두 보냈어요.</p>'}</ul>
@@ -247,9 +303,70 @@ $('#findBtn').addEventListener('click', () => {
   const i = $('#fq'); i.focus(); i.addEventListener('input', () => $('#fres').innerHTML = searchHTML(i.value));
   $('#fres').addEventListener('click', e => { const b = e.target.closest('[data-addq]'); if (!b) return; enqueue({ kind: b.dataset.addq, title: i.value.trim(), memo:'제목으로 기록' }); toast(b.dataset.addq==='위시'?'위시에 담았어요':'기록했어요'); closeSheet(); });
 });
-$('#libBtn').addEventListener('click', async () => {
-  openSheet(`<h2>서재 목록</h2><p>지금 ${LIB.books.length}권${LIB.at ? ` · ${esc(LIB.at)} 동기화 기준` : ''}. 주간 동기화 때마다 새로 받아요.</p><div class="row"><button class="btn grow" type="button" id="reload">지금 다시 받기</button><button class="btn grow" type="button" data-close>닫기</button></div>`);
-  $('#reload').onclick = async () => { await loadLib(); toast(`서재 목록 ${LIB.books.length}권`); closeSheet(); };
+$('#libBtn').addEventListener('click', async () => { await loadLib(); toast(`서재 목록 ${LIB.books.length}권 (${LIB.at} 기준)`); });
+
+// ---------- tabs
+function go(tab){
+  document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== tab);
+  document.querySelectorAll('nav.tabs button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === tab));
+  if (tab === 'vScan') { paused = false; startCam(); } else { stopCam(); resume(); }
+  if (tab === 'vHome') renderHome(); if (tab === 'vShelf') renderShelf();
+}
+document.querySelector('nav.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) go(b.dataset.tab); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); else if (!$('#vScan').hidden) startCam(); });
+
+// ---------- book helpers (목록 v2: [isbn, 제목, 저자, 상태, 들인날, 주제, 출판사, 시작일, 완독일])
+const COL = ['#3355ff','#0f766e','#b45309','#7e22ce','#be185d','#15803d','#0369a1','#475569','#9a3412','#4d7c0f'];
+const colOf = t => { let h = 0; for (const ch of String(t)) h = (h*31 + ch.codePointAt(0)) >>> 0; return COL[h % COL.length]; };
+const B = b => ({ isbn:b[0], title:b[1], author:b[2], status:b[3], in:b[4]||'', genre:b[5]||'', pub:b[6]||'', start:b[7]||'', done:b[8]||'' });
+const books = () => LIB.books.map(B);
+const dot = d => d ? d.replaceAll('-','.') : '';
+function rowHTML(b, right){ return `<li><button type="button" data-book="${esc(b.isbn||b.title)}"><span class="cv" style="background:${colOf(b.title)}">${esc([...b.title][0]||'')}</span><span><b>${esc(b.title)}</b><small>${esc([b.author, b.genre].filter(Boolean).join(' · '))}</small></span><span class="st">${esc(right ?? b.status)}</span></button></li>`; }
+function tileHTML(b){ return `<button class="tile" type="button" data-book="${esc(b.isbn||b.title)}"><span class="cv" style="background:${colOf(b.title)}">${esc(b.title)}</span><small>${esc(b.author||'')}</small></button>`; }
+function renderHome(){
+  const all = books(), own = all.filter(b => b.status !== '위시'), y = String(new Date().getFullYear()), now = new Date();
+  const reading = all.filter(b => b.status === '읽는 중'), wish = all.filter(b => b.status === '위시');
+  const recent = own.filter(b => b.in).sort((a,b) => a.in < b.in ? 1 : -1).slice(0, 10);
+  const stalled = all.filter(b => b.status === '멈춤').length;
+  $('#home').innerHTML = `<p class="hello">${now.getMonth()+1}월 ${now.getDate()}일, 오늘의 서재</p>
+    <h2 class="big">책 <em>${own.length.toLocaleString('ko-KR')}</em>권이<br>기다려요</h2>
+    <div class="kp"><div><b>${reading.length}</b><span>읽는 중</span></div><div><b>${own.filter(b=>b.in.startsWith(y)).length}</b><span>${y} 들임</span></div><div><b>${all.filter(b=>b.done.startsWith(y)).length}</b><span>${y} 완독</span></div><div><b>${wish.length}</b><span>위시</span></div></div>
+    <button class="cta" type="button" data-go="vScan"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg></i><span><b>책 찍기</b><small>바코드를 비추면 서재에 있는지 바로 알려 줘요</small></span></button>
+    ${Q.length ? `<button class="qbanner" type="button" id="qban"><span>보낼 기록 ${Q.length}건이 폰에 있어요</span><span>보기 ›</span></button>` : ''}
+    <div class="sec"><h2>최근에 들인 책</h2><button type="button" data-go="vShelf">서재 전체</button></div>
+    <div class="tiles">${recent.map(tileHTML).join('') || '<p class="empty">아직 목록이 없어요</p>'}</div>
+    <div class="sec"><h2>읽는 중</h2>${stalled ? `<button type="button" data-filter="멈춤">멈춘 책 ${stalled}권</button>` : ''}</div>
+    <ul class="rows">${reading.map(b => rowHTML(b, b.start ? dot(b.start)+' 시작' : '')).join('') || '<li class="empty">읽는 중인 책이 없어요</li>'}</ul>
+    ${wish.length ? `<div class="sec"><h2>읽고 싶은 책</h2><button type="button" data-filter="위시">전체 ${wish.length}권</button></div><ul class="rows">${wish.slice(0,5).map(b => rowHTML(b, '위시')).join('')}</ul>` : ''}
+    <p class="hello" style="margin-top:22px">서재 목록 ${esc(LIB.at || '-')} 기준 · 일요일 동기화 때 새로 받아요</p>`;
+}
+$('#home').addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if (g) return go(g.dataset.go);
+  const f = e.target.closest('[data-filter]'); if (f) { shelfF = f.dataset.filter; return go('vShelf'); }
+  if (e.target.closest('#qban')) return $('#qBtn').click();
+});
+let shelfF = '전체', shelfN = 60;
+const SF = ['전체','소장','읽는 중','멈춤','완독','위시'];
+function renderShelf(){
+  $('#schips').innerHTML = SF.map(f => `<button type="button" class="${f===shelfF?'on':''}" data-f="${f}">${f}</button>`).join('');
+  const q = norm($('#sq').value);
+  let list = books().filter(b => shelfF === '전체' ? b.status !== '위시' : b.status === shelfF);
+  if (q) list = list.filter(b => norm(b.title).includes(q) || norm(b.author).includes(q) || norm(b.pub).includes(q));
+  list.sort((a,b) => (a.in||'') < (b.in||'') ? 1 : -1);
+  $('#srows').innerHTML = list.slice(0, shelfN).map(b => rowHTML(b)).join('') || `<li class="empty">${q ? '맞는 책이 없어요' : '책이 없어요'}</li>`;
+  $('#smore').hidden = list.length <= shelfN; $('#smore').textContent = `더 보기 (${list.length - shelfN}권 남음)`;
+}
+$('#schips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { shelfF = b.dataset.f; shelfN = 60; renderShelf(); } });
+$('#sq').addEventListener('input', () => { shelfN = 60; renderShelf(); });
+$('#smore').addEventListener('click', () => { shelfN += 60; renderShelf(); });
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-book]'); if (!t) return;
+  const b = books().find(x => (x.isbn||x.title) === t.dataset.book); if (!b) return;
+  openSheet(`<div class="bk"><div class="ph" style="background:${colOf(b.title)};color:#fff">${esc([...b.title][0]||'')}</div><div><span class="tag ${b.status==='위시'?'t-wish':'t-yes'}">${esc(b.status)}</span><b>${esc(b.title)}</b><small>${esc(b.author)}</small></div></div>
+    <dl class="dl">${[['출판사',b.pub],['주제',b.genre],['ISBN',b.isbn],['들인 날',dot(b.in)],['시작',dot(b.start)],['완독',dot(b.done)]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    <div class="row">${b.status==='위시' ? `<button class="btn acc grow" type="button" data-buy>샀어요</button>` : ''}<button class="btn grow" type="button" data-close>닫기</button></div>
+    <p>읽기 기록과 책 정보 수정은 작은 도서관 앱에서 해요.</p>`);
+  const buy = $('#sheetBody [data-buy]'); if (buy) buy.onclick = () => { enqueue({ kind:'구입', isbn:b.isbn, title:b.title, author:b.author, memo:'위시에서 구입' }); toast('산 책으로 기록했어요'); closeSheet(); };
 });
 
 // ---------- start
@@ -260,7 +377,7 @@ function showSetup(){
 }
 if (!cfg) showSetup();
 else {
-  saveQ(); startCam(); loadLib(); flush();
+  saveQ(); renderHome(); loadLib().then(() => { if (!$('#vHome').hidden) renderHome(); }); flush();
   addEventListener('online', flush);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) flush(); });
 }
