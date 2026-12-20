@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>폰 연결 QR · 작은 도서관 입고</title>
+<meta name="robots" content="noindex">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f5f5f3;font:16px/1.5 -apple-system,system-ui,sans-serif;color:#14161a}
+main{background:#fff;border:1px solid #e8e8e5;border-radius:24px;padding:32px;max-width:420px;text-align:center}
+h1{font-size:22px;margin:0 0 8px}p{margin:0 0 16px;color:#6c7078}#q svg{width:280px;height:280px}
+small{display:block;margin-top:14px;color:#9a9ea6}</style></head>
+<body><main><h1>폰으로 이 QR을 찍어 주세요</h1><p>폰 기본 카메라로 찍으면 입고 앱이 열리고 자동으로 연결돼요. 연결 뒤에는 이 창을 닫으세요.</p><div id="q"></div>
+<small>이 QR에는 내 시트에 쓸 수 있는 키가 들어 있어요. 다른 사람에게 보여 주지 마세요.</small></main>
+<script src="qrcode.js"></script>
+<script>
+const h = location.hash.slice(1);
+const app = location.href.replace(/qr\.html.*$/, '') + '#' + h;
+history.replaceState(null, '', location.pathname);
+const qr = qrcode(0, 'M'); qr.addData(app); qr.make();
+document.getElementById('q').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+</script></body></html>

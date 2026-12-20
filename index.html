@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>작은 도서관 입고</title>
+<meta name="theme-color" content="#0e0f12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="입고">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{--bg:#0e0f12;--card:#17191d;--line:#2a2d34;--ink:#eceef1;--mute:#8d929b;--acc:#5b7bff;--ok:#6ee7a0;--warn:#fb9a6c;--wish:#d8b4fe}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,-apple-system,system-ui,sans-serif;overscroll-behavior:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px}
+header h1{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+header h1 i{width:26px;height:26px;border-radius:8px;background:var(--acc);display:grid;place-items:center}
+.q{font-size:13px;font-weight:700;color:var(--mute);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.q.on{color:var(--ink);border-color:var(--acc)}
+.stage{position:relative;overflow:hidden;background:#000;margin:0 12px;border-radius:22px}
+video{width:100%;height:100%;object-fit:cover;display:block}
+.frame{position:absolute;left:12%;right:12%;top:32%;height:26%;border:2px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 0 0 999px rgba(0,0,0,.25);pointer-events:none;transition:border-color .2s}
+.frame.hit{border-color:var(--ok)}
+.hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);margin:0;background:rgba(0,0,0,.6);padding:7px 14px;border-radius:12px;font-size:13px;font-weight:700;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.card{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(23,25,29,.96);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px;backdrop-filter:blur(10px)}
+.card[hidden]{display:none}
+.bk{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center}
+.bk img,.bk .ph{width:52px;height:74px;border-radius:7px;object-fit:cover;background:#2a2d34;display:grid;place-items:center;font-weight:800}
+.bk b{display:block;font-size:16px;line-height:1.3}
+.bk small{display:block;color:var(--mute);font-size:13px}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:3px 8px;border-radius:7px;margin-bottom:4px}
+.t-yes{background:#14532d;color:var(--ok)}.t-no{background:#4a1d0c;color:var(--warn)}.t-wish{background:#3b1f5c;color:var(--wish)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row input{flex:1;min-width:0;min-height:42px;border-radius:12px;border:1px solid var(--line);background:#0e0f12;padding:0 12px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#22252b;font-weight:700}
+.btn.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.grow{flex:1}
+.modes{display:flex;gap:6px;padding:12px 16px 4px;overflow-x:auto;scrollbar-width:none}
+.modes label input{position:absolute;opacity:0;pointer-events:none}
+.modes span{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14px;color:var(--mute);white-space:nowrap}
+.modes input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:8px 18px calc(14px + env(safe-area-inset-bottom,0px))}
+.shot{width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:rgba(255,255,255,.2)}
+.shot:active{background:#fff}
+.side{font-size:13px;font-weight:700;color:var(--mute);background:none;border:0;justify-self:start;min-height:44px}
+.side.r{justify-self:end}
+.toast{position:fixed;left:50%;top:calc(60px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:800;font-size:14px;z-index:9;max-width:90vw}
+.toast[hidden]{display:none}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;align-items:end;z-index:8}
+.sheet[hidden]{display:none}
+.sheet>div{background:var(--card);border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));max-height:85dvh;overflow:auto;display:grid;gap:12px}
+.sheet h2{margin:0;font-size:20px}
+.sheet p{margin:0;color:var(--mute);font-size:14px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.list li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;background:#0e0f12;border:1px solid var(--line);border-radius:12px;padding:8px}
+.list img{width:44px;height:60px;object-fit:cover;border-radius:6px;background:#2a2d34}
+.list b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list small{color:var(--mute);font-size:12px}
+.setup{display:grid;gap:12px;padding:24px 20px;max-width:520px;margin:0 auto}
+.setup input{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;width:100%}
+.nocam{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mute);font-weight:600}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header>
+    <h1><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 4v16M10 4v16M15 5l4 15"/></svg></i>작은 도서관 입고</h1>
+    <button class="q" id="qBtn" type="button">보낼 것 <b id="qN">0</b></button>
+  </header>
+  <div class="stage" id="stage">
+    <video id="v" playsinline muted autoplay></video>
+    <div class="frame" id="frame"></div>
+    <p class="hint" id="hint">카메라를 켜는 중…</p>
+    <div class="card" id="card" hidden></div>
+  </div>
+  <div>
+    <div class="modes" id="modes" role="radiogroup" aria-label="기록 종류">
+      <label><input type="radio" name="m" value="구입" checked><span>샀어요</span></label>
+      <label><input type="radio" name="m" value="증정"><span>선물·받음</span></label>
+      <label><input type="radio" name="m" value="위시"><span>위시</span></label>
+      <label><input type="radio" name="m" value="확인"><span>있나 확인</span></label>
+    </div>
+    <div class="bar">
+      <button class="side" id="findBtn" type="button">제목으로 찾기</button>
+      <button class="shot" id="shot" type="button" aria-label="표지·책등 찍기"></button>
+      <button class="side r" id="libBtn" type="button">서재 목록</button>
+    </div>
+  </div>
+</div>
+<div class="sheet" id="sheet" hidden><div id="sheetBody"></div></div>
+<div class="toast" id="toast" hidden></div>
+<script src="zxing-reader.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = { get:(k,d)=>{ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }, set:(k,v)=>{ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const toast = t => { const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(()=>el.hidden=true, 2600); };
+const mode = () => document.querySelector('input[name=m]:checked').value;
+const nid = () => 'P' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const norm = s => String(s||'').toLowerCase().replace(/\(.*?\)|\[.*?\]/g,'').replace(/[^\p{L}\p{N}]/gu,'');
+
+// ---------- config (설정 링크: ...#s=<웹앱 주소>&k=<키>)
+(function(){ const h = new URLSearchParams(location.hash.slice(1)); if (h.get('s') && h.get('k')) { LS.set('cfg', {url:h.get('s'), key:h.get('k')}); history.replaceState(null,'',location.pathname); } })();
+let cfg = LS.get('cfg', null);
+
+// ---------- library list
+let LIB = LS.get('lib', {at:'', books:[]});
+const byIsbn = () => { const m = new Map(); for (const b of LIB.books) if (b[0]) m.set(b[0], b); return m; };
+let ISBN = byIsbn();
+async function loadLib(){
+  if (!cfg) return;
+  try { const r = await fetch(`${cfg.url}?action=list&key=${encodeURIComponent(cfg.key)}`); const j = await r.json(); if (j.ok && j.list) { LIB = j.list; LS.set('lib', LIB); ISBN = byIsbn(); } } catch {}
+}
+
+// ---------- queue
+let Q = LS.get('queue', []);
+const saveQ = () => { LS.set('queue', Q); $('#qN').textContent = Q.length; $('#qBtn').classList.toggle('on', Q.length>0); };
+let sending = false;
+async function flush(){
+  if (!cfg || sending || !Q.length || !navigator.onLine) return; sending = true;
+  try {
+    for (let i = 0; i < Q.length; ) {
+      const batch = Q.slice(i, i + (Q[i].photo ? 1 : 10));
+      const r = await fetch(cfg.url, { method:'POST', body: JSON.stringify({ key: cfg.key, items: batch }) });
+      const j = await r.json(); if (!j.ok) throw new Error(j.error);
+      const done = new Set(j.saved); Q = Q.filter(x => !done.has(x.id)); saveQ();
+    }
+    toast('시트에 보냈어요');
+  } catch { /* 다음에 다시 */ }
+  sending = false;
+}
+function enqueue(item){ Q.push({ id:nid(), at:new Date().toISOString(), ...item }); saveQ(); flush(); }
+
+// ---------- camera + barcode
+const V = $('#v'); let detector = null, zx = false, busy = false, lastIsbn = '', lastAt = 0, paused = false;
+async function startCam(){
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:{ideal:'environment'}, width:{ideal:1920}, height:{ideal:1080} }, audio:false });
+    V.srcObject = st; await V.play();
+  } catch (e) {
+    $('#stage').insertAdjacentHTML('beforeend', `<div class="nocam">카메라를 켤 수 없어요.<br>브라우저 설정에서 이 사이트의 카메라를 허용해 주세요.</div>`);
+    $('#hint').hidden = true; return;
+  }
+  if ('BarcodeDetector' in window) { try { if ((await BarcodeDetector.getSupportedFormats()).includes('ean_13')) detector = new BarcodeDetector({formats:['ean_13']}); } catch {} }
+  if (!detector && window.ZXingWASM) {
+    ZXingWASM.prepareZXingModule({ overrides:{ locateFile:(p, pre) => p.endsWith('.wasm') ? 'zxing_reader.wasm' : pre + p } });
+    zx = true;
+  }
+  $('#hint').textContent = '뒷표지 바코드를 틀 안에 비춰요';
+  setInterval(tick, 280);
+}
+const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently:true });
+async function tick(){
+  if (busy || paused || V.readyState < 2) return; busy = true;
+  try {
+    let code = '';
+    if (detector) { const r = await detector.detect(V); code = r[0]?.rawValue || ''; }
+    else if (zx) {
+      const w = V.videoWidth, h = V.videoHeight, cw = Math.round(w*.8), ch = Math.round(h*.4);
+      cv.width = Math.min(cw, 1000); cv.height = Math.round(ch * cv.width / cw);
+      cx.drawImage(V, (w-cw)/2, (h-ch)/2, cw, ch, 0, 0, cv.width, cv.height);
+      const r = await ZXingWASM.readBarcodes(cx.getImageData(0,0,cv.width,cv.height), { formats:['EAN13'], tryHarder:true, maxNumberOfSymbols:1 });
+      code = r[0]?.text || '';
+    }
+    code = code.replace(/\D/g,'');
+    if (/^97[89]\d{10}$/.test(code) && !(code === lastIsbn && Date.now() - lastAt < 6000)) { lastIsbn = code; lastAt = Date.now(); onIsbn(code); }
+  } catch {}
+  busy = false;
+}
+
+async function lookup(isbn){
+  try {
+    const r = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}`); const j = await r.json(); const v = j.items?.[0]?.volumeInfo;
+    if (v) return { title: v.title + (v.subtitle ? ' - ' + v.subtitle : ''), author: (v.authors||[]).join(', '), img: (v.imageLinks?.thumbnail||'').replace('http:','https:') };
+  } catch {}
+  return null;
+}
+async function onIsbn(isbn){
+  paused = true; $('#frame').classList.add('hit'); try { navigator.vibrate?.(60); } catch {}
+  const own = ISBN.get(isbn); const m = mode();
+  const card = $('#card'); card.hidden = false;
+  if (own) {
+    const [, title, author, status] = own;
+    card.innerHTML = `<div class="bk"><div class="ph">${esc([...title][0]||'')}</div><div><span class="tag ${status==='위시'?'t-wish':'t-yes'}">${status==='위시'?'위시에 있어요':'서재에 있어요'}</span><b>${esc(title)}</b><small>${esc([author, status].filter(Boolean).join(' · '))}</small></div></div>
+      <div class="row">${m==='확인'?'':`<button class="btn" type="button" data-act="rec">그래도 ${esc(m==='위시'?'위시':m==='증정'?'받은 기록':'산 기록')} 남기기</button>`}<button class="btn acc grow" type="button" data-act="next">다음 책</button></div>`;
+  } else {
+    card.innerHTML = `<div class="bk"><div class="ph">…</div><div><span class="tag t-no">새 책</span><b>ISBN ${isbn}</b><small>책 정보를 찾는 중…</small></div></div>`;
+    const info = await lookup(isbn);
+    const t = info?.title || `ISBN ${isbn}`;
+    card.innerHTML = `<div class="bk">${info?.img?`<img src="${esc(info.img)}" alt="">`:`<div class="ph">?</div>`}<div><span class="tag t-no">서재에 없어요</span><b>${esc(t)}</b><small>${esc(info?.author || (info ? '' : '책 정보는 동기화 때 알라딘에서 채워요'))}</small></div></div>
+      ${m==='확인' ? `<div class="row"><button class="btn" type="button" data-act="wish">위시에 담기</button><button class="btn" type="button" data-act="buy">샀어요</button><button class="btn acc grow" type="button" data-act="next">다음 책</button></div>`
+      : `${m==='구입'?`<div class="row"><input id="amt" inputmode="numeric" placeholder="금액 (선택)"><input id="store" placeholder="곳 (선택)" value="${esc(LS.get('store',''))}"></div>`:''}
+         <div class="row"><button class="btn" type="button" data-act="next">취소</button><button class="btn acc grow" type="button" data-act="rec">${m==='위시'?'위시에 담기':m==='증정'?'받은 책으로 기록':'산 책으로 기록'}</button></div>`}`;
+    card.dataset.title = info?.title || ''; card.dataset.author = info?.author || '';
+  }
+  card.dataset.isbn = isbn;
+}
+function resume(){ $('#card').hidden = true; $('#frame').classList.remove('hit'); paused = false; }
+$('#card').addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; const c = $('#card'); const act = b.dataset.act;
+  if (act === 'next') return resume();
+  const kind = act === 'wish' ? '위시' : act === 'buy' ? '구입' : mode();
+  const amount = ($('#amt')?.value || '').replace(/\D/g,''), store = $('#store')?.value?.trim() || '';
+  if (store) LS.set('store', store);
+  enqueue({ kind, isbn: c.dataset.isbn, title: c.dataset.title || '', author: c.dataset.author || '', amount, store });
+  toast(kind==='위시' ? '위시에 담았어요' : '기록했어요'); resume();
+});
+
+// ---------- shutter (바코드 없는 표지·책등)
+$('#shot').addEventListener('click', async () => {
+  if (!V.videoWidth) return;
+  const c = document.createElement('canvas'), sc = Math.min(1, 1600 / Math.max(V.videoWidth, V.videoHeight));
+  c.width = Math.round(V.videoWidth*sc); c.height = Math.round(V.videoHeight*sc); c.getContext('2d').drawImage(V, 0, 0, c.width, c.height);
+  const photo = c.toDataURL('image/jpeg', .82);
+  const m = mode(); const memo = m === '확인' ? '있나 확인 요청' : '';
+  enqueue({ kind: m === '확인' ? '확인' : m, photo, memo });
+  try { navigator.vibrate?.(30); } catch {}
+  toast(m === '확인' ? '사진을 보냈어요. 동기화 때 Claude가 확인해요' : '찍었어요. 동기화 때 Claude가 읽어요');
+});
+
+// ---------- sheets: queue, search, library
+function openSheet(html){ $('#sheetBody').innerHTML = html; $('#sheet').hidden = false; paused = true; }
+function closeSheet(){ $('#sheet').hidden = true; if ($('#card').hidden) paused = false; }
+$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet' || e.target.closest('[data-close]')) closeSheet(); });
+$('#qBtn').addEventListener('click', () => openSheet(`<h2>보낼 것 ${Q.length}건</h2><p>${navigator.onLine ? '연결되면 바로 구글 시트로 보내요.' : '오프라인이에요. 연결되면 보내요.'}</p>
+  <ul class="list">${Q.map(x => `<li>${x.photo?`<img src="${x.photo}" alt="">`:'<span></span>'}<div><b>${esc(x.title || (x.isbn ? 'ISBN '+x.isbn : '사진'))}</b><small>${esc(x.kind)} · ${esc(new Date(x.at).toLocaleString('ko-KR'))}</small></div><button class="btn" type="button" data-del="${x.id}">빼기</button></li>`).join('') || '<p>모두 보냈어요.</p>'}</ul>
+  <div class="row"><button class="btn grow" type="button" data-close>닫기</button><button class="btn acc grow" type="button" id="sendNow">지금 보내기</button></div>`));
+$('#sheetBody').addEventListener('click', e => {
+  const d = e.target.closest('[data-del]'); if (d) { Q = Q.filter(x => x.id !== d.dataset.del); saveQ(); d.closest('li').remove(); }
+  if (e.target.id === 'sendNow') { flush().then(() => closeSheet()); }
+});
+function searchHTML(q){
+  const n = norm(q); if (n.length < 2) return '<p>두 글자 이상 적어 주세요.</p>';
+  const hits = LIB.books.filter(b => norm(b[1]).includes(n) || norm(b[2]).includes(n)).slice(0, 30);
+  return hits.length ? `<ul class="list">${hits.map(b => `<li><span></span><div><b>${esc(b[1])}</b><small>${esc([b[2], b[3]].filter(Boolean).join(' · '))}</small></div><span class="tag ${b[3]==='위시'?'t-wish':'t-yes'}">${b[3]==='위시'?'위시':'있어요'}</span></li>`).join('')}</ul>`
+    : `<p>"${esc(q)}"은(는) 서재에 없어요.</p><div class="row"><button class="btn grow" type="button" data-addq="위시">위시에 담기</button><button class="btn grow" type="button" data-addq="구입">샀어요</button></div>`;
+}
+$('#findBtn').addEventListener('click', () => {
+  openSheet(`<h2>제목으로 찾기</h2><p>서재 목록 ${LIB.books.length}권에서 찾아요${LIB.at ? ` (${esc(LIB.at)} 기준)` : ''}.</p><div class="row"><input id="fq" placeholder="제목이나 저자" autocomplete="off"></div><div id="fres"></div><button class="btn" type="button" data-close>닫기</button>`);
+  const i = $('#fq'); i.focus(); i.addEventListener('input', () => $('#fres').innerHTML = searchHTML(i.value));
+  $('#fres').addEventListener('click', e => { const b = e.target.closest('[data-addq]'); if (!b) return; enqueue({ kind: b.dataset.addq, title: i.value.trim(), memo:'제목으로 기록' }); toast(b.dataset.addq==='위시'?'위시에 담았어요':'기록했어요'); closeSheet(); });
+});
+$('#libBtn').addEventListener('click', async () => {
+  openSheet(`<h2>서재 목록</h2><p>지금 ${LIB.books.length}권${LIB.at ? ` · ${esc(LIB.at)} 동기화 기준` : ''}. 주간 동기화 때마다 새로 받아요.</p><div class="row"><button class="btn grow" type="button" id="reload">지금 다시 받기</button><button class="btn grow" type="button" data-close>닫기</button></div>`);
+  $('#reload').onclick = async () => { await loadLib(); toast(`서재 목록 ${LIB.books.length}권`); closeSheet(); };
+});
+
+// ---------- start
+function showSetup(){
+  $('#app').innerHTML = `<div class="setup"><h1 style="margin:0;font-size:24px">처음 한 번 연결해요</h1><p style="color:var(--mute);margin:0">Claude가 드린 <b>설정 링크</b>를 이 폰에서 열면 자동으로 연결돼요. 아니면 아래 두 칸을 채워 주세요.</p>
+    <input id="su" placeholder="웹앱 주소 (https://script.google.com/...)"><input id="sk" placeholder="키"><button class="btn acc" id="sgo" type="button">연결하기</button></div>`;
+  $('#sgo').onclick = () => { const url = $('#su').value.trim(), key = $('#sk').value.trim(); if (!/^https:\/\/script\.google\.com\//.test(url) || !key) return toast('주소와 키를 확인해 주세요'); LS.set('cfg', {url, key}); location.reload(); };
+}
+if (!cfg) showSetup();
+else {
+  saveQ(); startCam(); loadLib(); flush();
+  addEventListener('online', flush);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) flush(); });
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
