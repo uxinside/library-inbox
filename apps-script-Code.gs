@@ -7,6 +7,9 @@
  * - 처리 대기 목록: 볼트 _시스템/입고대기.json (주간 '서재 동기화'가 읽어 앱에 반영)
  * - 서재 목록: 볼트 _시스템/서재_목록.json (동기화가 씀) → 폰 앱의 '있나 확인'에 씀
  *
+ * - 페이지 찍기: 사진 글자 읽기(action ocr), 확인한 글과 사진은 볼트 _시스템/페이지찍기/ 폴더에
+ *   밤 동기화가 노트로 옮긴 뒤 처리.json 에 적으면, 7일 뒤 사진을 휴지통으로 보낸다.
+ *
  * 처음 한 번: 편집기에서 setup 을 실행해 비밀 키를 만들고, 웹앱으로 배포한다.
  */
 const SHEET = '입고 대기';
@@ -26,8 +29,9 @@ function doGet(e) {
   if (!ok_(q.key)) return out_({ ok: false, error: 'key' });
   applyDone_();
   if (q.action === 'list') {
+    try { cleanPages_(); } catch (err) {}
     const f = file_(sys_(), '서재_목록.json');
-    return out_({ ok: true, list: f ? JSON.parse(f.getBlob().getDataAsString('UTF-8')) : null });
+    return out_({ ok: true, list: f ? JSON.parse(f.getBlob().getDataAsString('UTF-8')) : null, pages: pageResults_() });
   }
   if (q.action === 'pending') return out_({ ok: true, rows: rows_().filter(r => r['상태'] === '대기') });
   return out_({ ok: true, hello: '작은 도서관 입고' });
@@ -37,6 +41,9 @@ function doPost(e) {
   let body = {};
   try { body = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'json' }); }
   if (!ok_(body.key)) return out_({ ok: false, error: 'key' });
+  if (body.action === 'ocr') { try { return out_({ ok: true, text: ocr_(body.image) }); } catch (err) { return out_({ ok: false, error: String(err) }); } }
+  if (body.action === 'keep') { setKeep_(String(body.id || ''), !!body.keep); return out_({ ok: true }); }
+  if (body.action === 'page') { savePage_(body.page || {}); return out_({ ok: true, saved: [body.page.id] }); }
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
     applyDone_();
@@ -106,4 +113,53 @@ function applyDone_() {
     if (r[10] === '대기' && done[r[0]] !== undefined) { sh.getRange(i + 2, 11, 1, 2).setValues([['처리됨', String(done[r[0]] || '')]]); changed = true; }
   });
   if (changed) writePending_();
+}
+
+// ---------- 페이지 찍기
+const KEEP_DAYS = 7;
+function pagesDir_() { return sub_(sys_(), '페이지찍기', true); }
+function img_(data, name) {
+  const m = String(data || '').match(/^data:(image\/\w+);base64,(.*)$/);
+  if (!m) throw new Error('image');
+  return Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], name);
+}
+// 구글 드라이브의 글자 인식: 임시 문서로 바꿔 글만 받고 임시 문서는 지운다
+function ocr_(data) { return ocrBlob_(img_(data, 'ocr.jpg')); }
+function ocrBlob_(blob) {
+  const f = Drive.Files.create({ name: '작은도서관_글자인식_임시', mimeType: 'application/vnd.google-apps.document' }, blob, { ocrLanguage: 'ko', fields: 'id' });
+  try {
+    const r = Drive.Files.export(f.id, 'text/plain', { alt: 'media' });
+    return (typeof r === 'string' ? r : r.getDataAsString ? r.getDataAsString('UTF-8') : String(r)).replace(/^\uFEFF/, '');
+  } finally { try { Drive.Files.remove(f.id); } catch (e) {} }
+}
+// page: {id, at, bookId, isbn, title, pages:[{n, lines:[{t, m}], memo}], photo}
+function savePage_(p) {
+  if (!/^[A-Za-z0-9]{6,40}$/.test(p.id || '')) throw new Error('id');
+  const d = pagesDir_();
+  if (file_(d, p.id + '.json')) return;
+  if (p.photo && !file_(d, p.id + '.jpg')) d.createFile(img_(p.photo, p.id + '.jpg'));
+  const rec = Object.assign({}, p, { photo: p.photo ? p.id + '.jpg' : '' });
+  d.createFile(p.id + '.json', JSON.stringify(rec), 'application/json');
+}
+function readJson_(folder, name) { const f = file_(folder, name); if (!f) return {}; try { return JSON.parse(f.getBlob().getDataAsString('UTF-8')); } catch (e) { return {}; } }
+function setKeep_(id, keep) {
+  const d = pagesDir_(), k = readJson_(d, '보관.json'); if (keep) k[id] = true; else delete k[id];
+  const f = file_(d, '보관.json'), t = JSON.stringify(k); if (f) f.setContent(t); else d.createFile('보관.json', t, 'application/json');
+}
+// 처리.json (밤 동기화가 씀): {"done": {id: {at:'YYYY-MM-DD', status:'완료'|'확인', title, bookId, note, chapter, pages:[..], marks, own, msg}}}
+function pageResults_() {
+  const d = pagesDir_(), done = readJson_(d, '처리.json').done || {}, keep = readJson_(d, '보관.json');
+  const since = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
+  return Object.keys(done).filter(id => (done[id].at || '') >= since).map(id => Object.assign({ id, keep: !!keep[id] }, done[id]));
+}
+// 노트로 옮긴 지 7일이 지난 사진만 휴지통으로 (보관·확인 필요한 것은 남긴다)
+function cleanPages_() {
+  const d = pagesDir_(), done = readJson_(d, '처리.json').done || {}, keep = readJson_(d, '보관.json');
+  const lim = new Date(Date.now() - KEEP_DAYS * 864e5).toISOString().slice(0, 10);
+  const it = d.getFiles();
+  while (it.hasNext()) {
+    const f = it.next(), m = f.getName().match(/^([A-Za-z0-9]+)\.jpg$/); if (!m) continue;
+    const r = done[m[1]];
+    if (r && r.status === '완료' && r.at && r.at <= lim && !keep[m[1]]) f.setTrashed(true);
+  }
 }
