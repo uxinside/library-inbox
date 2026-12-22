@@ -153,6 +153,9 @@ nav.tabs button[aria-current=page]{color:var(--ink)}nav.tabs button[aria-current
 .wtag{display:inline-block;background:#4a1d0c;color:var(--warn);font-size:13px;font-weight:700;border-radius:8px;padding:3px 9px}
 .rcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;display:grid;gap:6px}.rcard b{font-size:16px}.rcard small{color:var(--mute);font-size:13px}.rcard.ask{background:#3a2114;border-color:#5a3420}
 .rcard textarea,.ta{width:100%;border-radius:12px;border:1px solid var(--line);background:#0e0f12;color:var(--ink);padding:12px;font:inherit;line-height:1.6}
+#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:6;transform:translate(-50%,-90px);display:flex;align-items:center;gap:9px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:700;border-radius:999px;padding:9px 16px;pointer-events:none;white-space:nowrap;visibility:hidden}
+#ptr.anim{transition:transform .22s ease}#ptr svg{flex:none}#ptr.busy svg{animation:ptr .8s linear infinite}@keyframes ptr{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#ptr.anim{transition:none}#ptr.busy svg{animation-duration:2.4s}}
 </style>
 </head>
 <body>
@@ -197,6 +200,7 @@ nav.tabs button[aria-current=page]{color:var(--ink)}nav.tabs button[aria-current
     <button type="button" data-tab="vShelf"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4v16M10 4v16M15 5l4 15"/></svg>서재</button>
   </nav>
 </div>
+<div id="ptr" role="status"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.600-5.900M20 3v5h-5"/></svg><span></span></div>
 <div class="lay" id="cam" hidden>
   <div class="chead"><button class="ic" type="button" id="camX" aria-label="닫기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="camT"></b><span id="camN"></span></div>
   <div class="cstage" id="cstage"><video id="pv" playsinline muted autoplay></video><p id="pHint">카메라를 켜는 중…</p></div>
@@ -225,9 +229,11 @@ let PRES = LS.get('pres', []);
 let LIB = LS.get('lib', {at:'', books:[]});
 const byIsbn = () => { const m = new Map(); for (const b of LIB.books) if (b[0]) m.set(b[0], b); return m; };
 let ISBN = byIsbn();
+const VER = 'inbox-v12'; let libAt = 0;
 async function loadLib(){
-  if (!cfg) return;
-  try { const r = await fetch(`${cfg.url}?action=list&key=${encodeURIComponent(cfg.key)}`); const j = await r.json(); if (j.ok && j.pages) { PRES = j.pages; LS.set('pres', PRES); } if (j.ok && j.list) { LIB = j.list; LS.set('lib', LIB); ISBN = byIsbn(); } } catch {}
+  if (!cfg) return false;
+  try { const r = await fetch(`${cfg.url}?action=list&key=${encodeURIComponent(cfg.key)}`, { signal: AbortSignal.timeout(30000) }); const j = await r.json(); if (j.ok && j.pages) { PRES = j.pages; LS.set('pres', PRES); } if (j.ok && j.list) { LIB = j.list; LS.set('lib', LIB); ISBN = byIsbn(); libAt = Date.now(); return true; } } catch {}
+  return false;
 }
 
 // ---------- queue
@@ -363,7 +369,7 @@ $('#findBtn').addEventListener('click', () => {
   const i = $('#fq'); i.focus(); i.addEventListener('input', () => $('#fres').innerHTML = searchHTML(i.value));
   $('#fres').addEventListener('click', e => { const b = e.target.closest('[data-addq]'); if (!b) return; enqueue({ kind: b.dataset.addq, title: i.value.trim(), memo:'제목으로 기록' }); toast(b.dataset.addq==='위시'?'위시에 담았어요':'기록했어요'); closeSheet(); });
 });
-$('#libBtn').addEventListener('click', async () => { await loadLib(); toast(`서재 목록 ${LIB.books.length}권 (${LIB.at} 기준)`); });
+$('#libBtn').addEventListener('click', async () => { toast(await loadLib() ? `서재 목록 ${LIB.books.length}권 (${LIB.at} 기준)` : '연결이 안 돼요. 잠시 뒤 다시 해 주세요'); });
 
 // ---------- tabs
 function go(tab){
@@ -660,6 +666,42 @@ $('#home').addEventListener('click', async e => {
 document.addEventListener('click', e => { const b = e.target.closest('[data-pshoot]'); if (b) openCam(b.dataset.pshoot); });
 document.addEventListener('visibilitychange', () => { if ($('#cam').hidden) return; if (document.hidden) { clearInterval(pTimer); PV.srcObject?.getTracks().forEach(t => t.stop()); PV.srcObject = null; } else openCam(); });
 
+// ---------- 당겨서 새로고침: 폰에 쌓인 것 보내기 + 서재 목록 + 앱 새 버전
+const typing = () => [...document.querySelectorAll('#home textarea')].some(t => t.value.trim() || t === document.activeElement);
+function redraw(){
+  if (!$('#vHome').hidden && !typing()) renderHome();
+  if (!$('#vShelf').hidden) renderShelf();
+  if (!$('#vScan').hidden && segNow === 'pg' && !$('#pq')?.value) renderPick();
+}
+async function newVersion(){ try { const t = await (await fetch('sw.js', { cache: 'no-store', signal: AbortSignal.timeout(8000) })).text(); const v = /inbox-v\d+/.exec(t); return v && v[0] !== VER ? v[0] : ''; } catch { return ''; } }
+let refreshing = null;
+const refresh = () => refreshing ??= (async () => {
+  if (!navigator.onLine) return '인터넷에 연결되어 있지 않아요';
+  const old = LIB.t || LIB.at, up = newVersion(), sent = Promise.allSettled([flush(), sendPages()]), ok = await loadLib(); await sent;
+  const nv = await up; if (nv && !typing() && LS.get('updTry') !== nv) { LS.set('updTry', nv); LS.set('updSay', nv); location.reload(); return new Promise(() => {}); }
+  redraw(); return !ok ? '목록을 받지 못했어요. 잠시 뒤 다시 당겨 주세요' : (LIB.t || LIB.at) !== old ? '새 목록을 받았어요' : '지금이 가장 새 목록이에요';
+})().finally(() => { refreshing = null; });
+(() => {
+  const el = $('#ptr'), tx = el.querySelector('span'), ic = el.querySelector('svg'), NEED = 72; let y0 = 0, x0 = 0, box = null, on = false, d = 0, busy = false;
+  const put = v => { el.style.visibility = v > -89 ? 'visible' : 'hidden'; el.style.transform = `translate(-50%,${v}px)`; };
+  const away = () => { el.classList.add('anim'); el.style.transform = 'translate(-50%,-90px)'; setTimeout(() => { if (!on && !busy) el.style.visibility = 'hidden'; }, 240); };
+  document.addEventListener('touchstart', e => {
+    box = null; on = false; if (busy || e.touches.length !== 1 || !$('#sheet').hidden || !$('#cam').hidden || !$('#chk').hidden) return;
+    const b = e.target.closest('#pick, #vHome, #vShelf'); if (!b || b.scrollTop > 0 || e.target.closest('textarea, select')) return; box = b; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; d = 0;
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!box) return; const dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0);
+    if (!on) { if (dy < 0 || dx > Math.abs(dy) && dx > 8) { box = null; return; } if (dy < 10 || box.scrollTop > 0) return; on = true; el.classList.remove('anim', 'busy'); }
+    if (e.cancelable) e.preventDefault(); d = Math.min(110, Math.max(0, dy - 10) * .5); put(Math.min(0, d - 72)); ic.style.transform = `rotate(${d * 3}deg)`; tx.textContent = d >= NEED ? '놓으면 새로고침' : '당겨서 새로고침';
+  }, { passive: false });
+  const end = async e => {
+    if (!on) { box = null; return; } on = false; box = null; if (d < NEED || e.type === 'touchcancel') return away();
+    busy = true; el.classList.add('anim', 'busy'); ic.style.transform = ''; tx.textContent = '새로 받는 중…'; put(0); try { navigator.vibrate?.(15); } catch {}
+    let m; try { m = await refresh(); } catch { m = '새로고침하지 못했어요. 다시 당겨 주세요'; } busy = false; el.classList.remove('busy'); away(); toast(m);
+  };
+  document.addEventListener('touchend', end); document.addEventListener('touchcancel', end);
+})();
+
 // ---------- start
 function showSetup(){
   $('#app').innerHTML = `<div class="setup"><h1 style="margin:0;font-size:24px">처음 한 번 연결해요</h1><p style="color:var(--mute);margin:0">Claude가 드린 <b>설정 링크</b>를 이 폰에서 열면 자동으로 연결돼요. 아니면 아래 두 칸을 채워 주세요.</p>
@@ -670,7 +712,8 @@ if (!cfg) showSetup();
 else {
   saveQ(); renderHome(); loadLib().then(() => { if (!$('#vHome').hidden) renderHome(); }); flush(); sendPages();
   addEventListener('online', () => { flush(); sendPages(); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) { flush(); sendPages(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return; flush(); sendPages(); if (libAt && Date.now() - libAt > 18e5) loadLib().then(ok => ok && redraw()); });
+  if (LS.get('updSay')) { if (LS.get('updSay') === VER) toast('앱을 새 버전으로 바꿨어요'); LS.set('updSay', ''); }
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
