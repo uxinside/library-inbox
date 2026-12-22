@@ -387,6 +387,12 @@ const books = () => LIB.books.map(B);
 const dot = d => d ? d.replaceAll('-','.') : '';
 function rowHTML(b, right, hot){ const pr = b.page && b.pages && b.status!=='완독' ? `<span class="pbar"><i style="width:${Math.min(100,b.page/b.pages*100)}%"></i></span>` : b.chN ? `<span class="pl"><span class="pbar pn"><i style="width:${b.chD/b.chN*100}%"></i></span>정리 ${b.chD}/${b.chN}장</span>` : ''; return `<li><button type="button" data-book="${esc(b.isbn||b.title)}"><span class="cv" style="background:${colOf(b.title)}">${esc([...b.title][0]||'')}${cvIn(b)}</span><span><b>${esc(b.title)}</b><small>${esc([b.author, b.genre].filter(Boolean).join(' · '))}</small>${pr}</span><span class="st${hot?' hot':''}">${star(b)}${esc(right ?? b.status)}</span></button></li>`; }
 function tileHTML(b){ return `<button class="tile" type="button" data-book="${esc(b.isbn||b.title)}"><span class="cv" style="background:${colOf(b.title)}">${esc(b.title)}${cvIn(b)}</span><small>${esc(b.author||'')}</small></button>`; }
+// 마지막 정리: 밤 21:13, 놓치면 아침 08:13. 26시간이 넘으면 멈춘 것으로 본다
+function syncHTML(){
+  if (!LIB.t) return ''; const t = new Date(LIB.t), h = (Date.now() - t) / 36e5; if (isNaN(h)) return '';
+  const d0 = new Date(); d0.setHours(0,0,0,0); const dd = Math.ceil((d0 - t) / 864e5), day = dd <= 0 ? '오늘' : dd === 1 ? '어제' : `${t.getMonth()+1}월 ${t.getDate()}일`, hm = String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0');
+  return h > 26 ? `<div class="rcard ask"><b>정리가 멈춰 있어요</b><small>마지막 정리: ${day} ${hm}</small><span>맥을 켜고 Claude 앱과 구글 드라이브 앱이 열려 있는지 봐 주세요. 다음 정리는 08:13과 21:13에 돌아요.</span></div>` : `<p class="hello" style="margin:2px 2px 12px">마지막 정리: ${day} ${hm}</p>`;
+}
 function picksHTML(all){
   const P = LIB.picks || []; if (!P.length) return '';
   const items = P.map(p => ({p, b: all.find(b => (p.i && b.isbn===p.i) || b.title===p.t)})).filter(x => x.b);
@@ -403,6 +409,7 @@ function renderHome(){
     <div class="kp"><div><b>${reading.length}</b><span>읽는 중</span></div><div><b>${own.filter(b=>b.in.startsWith(y)).length}</b><span>${y} 들임</span></div><div><b>${all.filter(b=>b.done.startsWith(y)).length}</b><span>${y} 완독</span></div><div><b>${wish.length}</b><span>위시</span></div></div>
     <button class="cta" type="button" data-go="vScan"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg></i><span><b>책 찍기</b><small>바코드를 비추면 서재에 있는지 바로 알려 줘요</small></span></button>
     ${(()=>{ const b = readingFirst()[0]; return `<button class="cta" type="button" ${b ? `data-shoot="${esc(bkey(b))}"` : 'data-go="vScan" data-pg="1"'} style="background:var(--card);border:1px solid var(--line);color:var(--ink)"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></svg></i><span><b>페이지 찍기</b><small>${esc(b ? b.title : '책을 고르고 페이지를 찍어요')}</small></span></button>`; })()}
+    ${syncHTML()}
     <div id="pres">${presHTML()}</div>
     ${picksHTML(all)}
     ${Q.length ? `<button class="qbanner" type="button" id="qban"><span>보낼 기록 ${Q.length}건이 폰에 있어요</span><span>보기 ›</span></button>` : ''}
@@ -412,7 +419,7 @@ function renderHome(){
     <ul class="rows">${reading.map(b => rowHTML(b, progTxt(b) || (b.start ? dot(b.start)+' 시작' : ''))).join('') || '<li class="empty">읽는 중인 책이 없어요</li>'}</ul>
     ${(()=>{ const tw = all.filter(b => b.status==='완독' && !b.wrote && b.done && dayN(b.done) <= 180).sort((a,b)=>a.done<b.done?1:-1); return tw.length ? `<div class="sec"><h2>글로 남길 책</h2><button type="button" disabled>완독하고 글이 없는 책</button></div><ul class="rows">${tw.slice(0,3).map(b => rowHTML(b, 'D+'+dayN(b.done), dayN(b.done)>=14)).join('')}</ul>` : ''; })()}
     ${wish.length ? `<div class="sec"><h2>읽고 싶은 책</h2><button type="button" data-filter="위시">전체 ${wish.length}권</button></div><ul class="rows">${wish.slice(0,5).map(b => rowHTML(b, '위시')).join('')}</ul>` : ''}
-    <p class="hello" style="margin-top:22px">서재 목록 ${esc(LIB.at || '-')} 기준 · 매일 밤 동기화 때 새로 받아요</p>`;
+    `;
 }
 $('#home').addEventListener('click', e => {
   const sh = e.target.closest('[data-shoot]'); if (sh) return openCam(sh.dataset.shoot);
