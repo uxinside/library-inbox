@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>작은 도서관 입고</title>
+<title>작은 도서관</title>
 <meta name="theme-color" content="#0e0f12">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="입고">
+<meta name="apple-mobile-web-app-title" content="작은 도서관">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -112,24 +112,66 @@ nav.tabs button{background:none;border:0;color:var(--mute);font-size:11px;font-w
 nav.tabs button[aria-current=page]{color:var(--ink)}nav.tabs button[aria-current=page] svg{color:var(--acc)}
 .dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}.dl dt{color:var(--mute)}.dl dd{margin:0}
 .nocam{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mute);font-weight:600}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border-radius:14px;padding:4px;margin:0 12px 10px}
+.seg button{min-height:42px;border:0;border-radius:11px;background:none;color:var(--mute);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#vScan{grid-template-rows:auto minmax(0,1fr) auto!important}
+#pick{grid-row:2/4;overflow:auto;padding:6px 16px 24px}#pick[hidden]{display:none}
+#pick h2{margin:6px 0 14px;font-size:25px;letter-spacing:-.03em}
+.now{display:flex;gap:16px;align-items:center;width:100%;padding:16px;border:0;border-radius:18px;background:var(--acc);color:#0b1024;text-align:left;margin-bottom:10px}
+.now .cv{flex:none;width:60px;height:88px;border-radius:7px;display:grid;place-items:center;color:#fff;font-weight:800}
+.now b{display:block;font-size:18px;line-height:1.3}.now small{display:block;font-size:14px;font-weight:600}
+.lay{position:fixed;inset:0;z-index:7;background:var(--bg);display:grid}.lay[hidden]{display:none}
+#cam{grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+.chead{display:flex;align-items:center;gap:6px;padding:8px 14px 8px 6px}.chead b{flex:1;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chead span{font-size:14px;font-weight:700}
+.ic{width:46px;height:46px;border:0;background:none;display:grid;place-items:center;flex:none}
+.cstage{position:relative;margin:0 12px;border-radius:22px;overflow:hidden;background:#000}
+.cstage video{width:100%;height:100%;object-fit:contain;display:block}
+.cstage::after{content:"";position:absolute;inset:0;border:3px solid transparent;border-radius:22px;transition:border-color .2s;pointer-events:none}.cstage.hit::after{border-color:var(--ok)}
+.cstage p{position:absolute;top:12px;left:50%;transform:translateX(-50%);margin:0;background:#0e0f12;padding:7px 14px;border-radius:12px;font-size:14px;font-weight:700;white-space:nowrap}
+.cfoot{display:grid;grid-template-columns:1fr 76px 1fr;gap:12px;align-items:center;padding:12px 18px 18px}
+.cfoot .shot{width:76px;height:76px;background:var(--acc)}.cfoot .shot:disabled{opacity:.45}
+.done{min-height:48px;border:0;border-radius:13px;background:var(--ink);color:var(--bg);font-weight:800}.done:disabled{opacity:.4}
+.ctip{grid-column:1/4;text-align:center;font-size:13px;color:var(--mute);margin:0}
+@media (orientation:landscape) and (max-height:560px){#cam{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 170px}.cstage{grid-row:1/3;margin:10px 0 10px 10px}#cam .chead{grid-column:2;flex-wrap:wrap}#cam .chead b{flex-basis:80px;font-size:14px}.cfoot{grid-column:2;grid-template-columns:1fr;justify-items:center;align-content:space-between;padding:6px 14px 12px}.cfoot .shot{order:-1}.cfoot .done{width:100%}.ctip{display:none}}
+#chk{grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#chk>div:nth-child(2){overflow:auto;padding:0 18px 12px}#chk h2{margin:0 0 4px;font-size:24px;letter-spacing:-.03em}
+#chk .foot{padding:10px 18px 18px;display:grid;gap:10px}
+.pimg{width:100%;border-radius:10px;display:block;background:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:10px}
+.big1{min-height:54px;border:0;border-radius:16px;background:var(--acc);color:#0b1024;font-weight:800;font-size:17px}
+.big2{min-height:54px;border:1px solid var(--line);border-radius:16px;background:var(--card);font-weight:700}
+.big1:disabled{opacity:.45}
+.ln{display:block;width:100%;text-align:left;border:0;background:none;border-radius:10px;padding:8px 10px;font-size:16px;line-height:1.65;min-height:44px}.ln[aria-pressed=true]{background:#2b3a78;color:#fff}
+.mut{color:var(--mute);font-size:14px;margin:8px 0}
+.shotrow{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.shotrow button.th{padding:0;border:0;background:none;border-radius:8px;overflow:hidden;align-self:start}.shotrow.bad button.th{outline:3px solid var(--warn)}
+.shotrow p{margin:2px 0 0;font-size:14px;line-height:1.6;max-height:9.6em;overflow:hidden}.shotrow mark{background:#2b3a78;color:#fff}
+.mini{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.mini button{min-height:40px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:13px}
+.pno{width:86px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px}
+.wtag{display:inline-block;background:#4a1d0c;color:var(--warn);font-size:13px;font-weight:700;border-radius:8px;padding:3px 9px}
+.rcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px;display:grid;gap:6px}.rcard b{font-size:16px}.rcard small{color:var(--mute);font-size:13px}.rcard.ask{background:#3a2114;border-color:#5a3420}
+.rcard textarea,.ta{width:100%;border-radius:12px;border:1px solid var(--line);background:#0e0f12;color:var(--ink);padding:12px;font:inherit;line-height:1.6}
 </style>
 </head>
 <body>
 <div class="app" id="app">
   <header>
-    <h1><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M5 4v16M10 4v16M15 5l4 15"/></svg></i>작은 도서관</h1>
+    <h1><img src="icon-192.png" alt="" width="28" height="28" style="border-radius:8px">작은 도서관</h1>
     <button class="q" id="qBtn" type="button">보낼 것 <b id="qN">0</b></button>
   </header>
   <div class="views">
     <section class="view" id="vHome"><div class="pad" id="home"></div></section>
     <section class="view" id="vScan" hidden>
+  <div class="seg"><button type="button" data-seg="in" aria-pressed="true">책 들이기</button><button type="button" data-seg="pg" aria-pressed="false">페이지 찍기</button></div>
+  <div id="pick" hidden></div>
   <div class="stage" id="stage">
       <video id="v" playsinline muted autoplay></video>
       <div class="frame" id="frame"></div>
       <p class="hint" id="hint">카메라를 켜는 중…</p>
       <div class="card" id="card" hidden></div>
     </div>
-    <div>
+    <div id="scanFoot">
       <div class="modes" id="modes" role="radiogroup" aria-label="기록 종류">
         <label><input type="radio" name="m" value="구입" checked><span>샀어요</span></label>
         <label><input type="radio" name="m" value="증정"><span>선물·받음</span></label>
@@ -150,13 +192,20 @@ nav.tabs button[aria-current=page]{color:var(--ink)}nav.tabs button[aria-current
   </div>
   <nav class="tabs" aria-label="화면">
     <button type="button" data-tab="vHome" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg>홈</button>
-    <button type="button" data-tab="vScan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>책 찍기</button>
+    <button type="button" data-tab="vScan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>찍기</button>
     <button type="button" data-tab="vShelf"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4v16M10 4v16M15 5l4 15"/></svg>서재</button>
   </nav>
 </div>
+<div class="lay" id="cam" hidden>
+  <div class="chead"><button class="ic" type="button" id="camX" aria-label="닫기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="camT"></b><span id="camN"></span></div>
+  <div class="cstage" id="cstage"><video id="pv" playsinline muted autoplay></video><p id="pHint">카메라를 켜는 중…</p></div>
+  <div class="cfoot"><p class="ctip">세로로 들면 한 쪽, 옆으로 돌리면 두 쪽</p><span></span><button class="shot" id="pShot" type="button" aria-label="페이지 찍기"></button><button class="done" id="pDone" type="button">다 찍었어요</button></div>
+</div>
+<div class="lay" id="chk" hidden></div>
 <div class="sheet" id="sheet" hidden><div id="sheetBody"></div></div>
 <div class="toast" id="toast" hidden></div>
 <script src="zxing-reader.js"></script>
+<script src="page-scan.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -171,12 +220,13 @@ const norm = s => String(s||'').toLowerCase().replace(/\(.*?\)|\[.*?\]/g,'').rep
 let cfg = LS.get('cfg', null);
 
 // ---------- library list
+let PRES = LS.get('pres', []);
 let LIB = LS.get('lib', {at:'', books:[]});
 const byIsbn = () => { const m = new Map(); for (const b of LIB.books) if (b[0]) m.set(b[0], b); return m; };
 let ISBN = byIsbn();
 async function loadLib(){
   if (!cfg) return;
-  try { const r = await fetch(`${cfg.url}?action=list&key=${encodeURIComponent(cfg.key)}`); const j = await r.json(); if (j.ok && j.list) { LIB = j.list; LS.set('lib', LIB); ISBN = byIsbn(); } } catch {}
+  try { const r = await fetch(`${cfg.url}?action=list&key=${encodeURIComponent(cfg.key)}`); const j = await r.json(); if (j.ok && j.pages) { PRES = j.pages; LS.set('pres', PRES); } if (j.ok && j.list) { LIB = j.list; LS.set('lib', LIB); ISBN = byIsbn(); } } catch {}
 }
 
 // ---------- queue
@@ -318,11 +368,11 @@ $('#libBtn').addEventListener('click', async () => { await loadLib(); toast(`서
 function go(tab){
   document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== tab);
   document.querySelectorAll('nav.tabs button').forEach(b => b.toggleAttribute('aria-current', b.dataset.tab === tab));
-  if (tab === 'vScan') { paused = false; startCam(); } else { stopCam(); resume(); }
+  if (tab === 'vScan') { paused = false; setSeg(segNow); } else { stopCam(); resume(); }
   if (tab === 'vHome') renderHome(); if (tab === 'vShelf') renderShelf();
 }
 document.querySelector('nav.tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) go(b.dataset.tab); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); else if (!$('#vScan').hidden) startCam(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopCam(); else if (!$('#vScan').hidden && segNow === 'in') startCam(); });
 
 // ---------- book helpers (목록 v2: [isbn, 제목, 저자, 상태, 들인날, 주제, 출판사, 시작일, 완독일])
 const COL = ['#3355ff','#0f766e','#b45309','#7e22ce','#be185d','#15803d','#0369a1','#475569','#9a3412','#4d7c0f'];
@@ -350,6 +400,8 @@ function renderHome(){
     <h2 class="big">책 <em>${own.length.toLocaleString('ko-KR')}</em>권이<br>기다려요</h2>
     <div class="kp"><div><b>${reading.length}</b><span>읽는 중</span></div><div><b>${own.filter(b=>b.in.startsWith(y)).length}</b><span>${y} 들임</span></div><div><b>${all.filter(b=>b.done.startsWith(y)).length}</b><span>${y} 완독</span></div><div><b>${wish.length}</b><span>위시</span></div></div>
     <button class="cta" type="button" data-go="vScan"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg></i><span><b>책 찍기</b><small>바코드를 비추면 서재에 있는지 바로 알려 줘요</small></span></button>
+    ${(()=>{ const b = readingFirst()[0]; return b ? `<button class="cta" type="button" data-shoot="${esc(b.id||b.isbn||b.title)}" style="background:var(--card);border:1px solid var(--line);color:var(--ink)"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></svg></i><span><b>페이지 찍기</b><small>${esc(b.title)}</small></span></button>` : ''; })()}
+    <div id="pres">${presHTML()}</div>
     ${picksHTML(all)}
     ${Q.length ? `<button class="qbanner" type="button" id="qban"><span>보낼 기록 ${Q.length}건이 폰에 있어요</span><span>보기 ›</span></button>` : ''}
     <div class="sec"><h2>최근에 들인 책</h2><button type="button" data-go="vShelf">서재 전체</button></div>
@@ -361,6 +413,7 @@ function renderHome(){
     <p class="hello" style="margin-top:22px">서재 목록 ${esc(LIB.at || '-')} 기준 · 매일 밤 동기화 때 새로 받아요</p>`;
 }
 $('#home').addEventListener('click', e => {
+  const sh = e.target.closest('[data-shoot]'); if (sh) return openCam(sh.dataset.shoot);
   const g = e.target.closest('[data-go]'); if (g) return go(g.dataset.go);
   const f = e.target.closest('[data-filter]'); if (f) { shelfF = f.dataset.filter; return go('vShelf'); }
   if (e.target.closest('#qban')) return $('#qBtn').click();
@@ -388,6 +441,7 @@ document.addEventListener('click', e => {
   openSheet(`<div class="bk">${b.cover?`<img src="${esc(b.cover)}" alt="">`:`<div class="ph" style="background:${colOf(b.title)};color:#fff">${esc([...b.title][0]||'')}</div>`}<div><span class="tag ${b.status==='위시'?'t-wish':'t-yes'}">${esc(b.status)}</span><b>${esc(b.title)}</b><small>${esc(b.author)}</small></div></div>
     <dl class="dl">${[['출판사',b.pub],['주제',b.genre],['ISBN',b.isbn],['들인 날',dot(b.in)],['시작',dot(b.start)],['진도',progTxt(b)],['장별 정리',b.chN?`${b.chN}장 중 ${b.chD}장`:''],['완독',dot(b.done)]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
     <div class="row">${acts}</div>
+    ${b.status==='위시' ? '' : `<div class="row"><button class="btn grow" type="button" data-pshoot="${esc(b.id||b.isbn||b.title)}">페이지 찍기</button></div>`}
     <div class="row" id="progRow" hidden><input id="pgNow" type="number" inputmode="numeric" placeholder="지금 쪽" style="flex:1;min-width:0"><input id="pgAll" type="number" inputmode="numeric" placeholder="전체 쪽수" value="${b.pages||''}" style="flex:1;min-width:0"><button class="btn acc" type="button" id="pgGo">기록</button></div>
     <div class="row" id="rateRow" hidden><span style="align-self:center;color:var(--mute);font-size:13px;font-weight:700">만족도(10점)</span>${[0.6,0.7,0.8,0.85,0.9,0.95,1].map(r=>`<button class="btn" type="button" data-rate="${r}" style="min-width:44px;padding:0 8px">${Math.round(r*100)/10}</button>`).join('')}<button class="btn" type="button" data-rate="">건너뛰기</button></div>
     <div class="row"><button class="btn grow" type="button" data-close>닫기</button></div>
@@ -404,6 +458,193 @@ document.addEventListener('click', e => {
   $('#sheetBody').querySelectorAll('[data-rate]').forEach(x => x.onclick = () => mark('완독', x.dataset.rate ? {memo:'만족도 ' + x.dataset.rate} : {}));
 });
 
+// ---------- 페이지 찍기
+let segNow = 'in';
+function setSeg(k){
+  segNow = k; document.querySelectorAll('[data-seg]').forEach(b => b.setAttribute('aria-pressed', b.dataset.seg === k));
+  const pg = k === 'pg'; $('#pick').hidden = !pg; $('#stage').hidden = pg; $('#scanFoot').hidden = pg;
+  if (pg) { stopCam(); resume(); renderPick(); } else startCam();
+}
+document.querySelector('.seg').addEventListener('click', e => { const b = e.target.closest('[data-seg]'); if (b) setSeg(b.dataset.seg); });
+const bkey = b => b.id || b.isbn || b.title;
+const findBook = k => books().find(b => b.id === k || b.isbn === k || b.title === k);
+// 지금 읽는 책 먼저: 최근에 찍은 책 > 읽는 중(최근 시작 순) > 정리하다 만 책 > 최근 완독
+function readingFirst(){
+  const last = LS.get('pgLast', {}), key = b => Math.max(last[bkey(b)] || 0, b.start ? +new Date(b.start) : 0);
+  return books().filter(b => b.status === '읽는 중').sort((a, b) => key(b) - key(a));
+}
+function renderPick(){
+  const last = LS.get('pgLast', {}), now = readingFirst(), has = new Set(now.map(bkey));
+  const rest = books().filter(b => b.status !== '위시' && !has.has(bkey(b)) && (last[bkey(b)] || b.done || b.start || (b.chN && b.chD < b.chN)))
+    .map(b => ({ b, k: Math.max(last[bkey(b)] || 0, b.done ? +new Date(b.done) : 0, b.start ? +new Date(b.start) : 0) })).sort((x, y) => y.k - x.k).slice(0, 8).map(x => x.b);
+  $('#pick').innerHTML = `<h2>어떤 책을 찍을까요?</h2><div id="pdraft"></div>
+    ${now.length ? `<p class="hello">지금 읽는 책</p>${now.slice(0, 3).map(b => `<button class="now" type="button" data-shoot="${esc(bkey(b))}"><span class="cv" style="background:${colOf(b.title)}">${esc([...b.title][0]||'')}${cvIn(b)}</span><span><b>${esc(b.title)}</b><small>${esc(b.author)}</small><small>${esc(b.page ? b.page + '쪽까지 읽음' : b.chN ? `${b.chN}장 중 ${b.chD}장 정리` : dot(b.start) + ' 시작')}</small></span></button>`).join('')}` : ''}
+    <p class="hello" style="margin-top:14px">최근에 읽은 책</p><ul class="rows">${rest.map(b => rowHTML(b).replace('data-book="' + esc(b.isbn||b.title) + '"', 'data-shoot="' + esc(bkey(b)) + '"')).join('') || '<li class="empty">아직 없어요</li>'}</ul>
+    <div class="search" style="position:static;margin-top:10px"><input type="search" id="pq" placeholder="다른 책 찾기 (제목, 저자)" autocomplete="off"></div><ul class="rows" id="pres2"></ul>`;
+  $('#pq').addEventListener('input', () => { const n = norm($('#pq').value); $('#pres2').innerHTML = n.length < 2 ? '' : books().filter(b => b.status !== '위시' && (norm(b.title).includes(n) || norm(b.author).includes(n))).slice(0, 12).map(b => rowHTML(b).replace('data-book="' + esc(b.isbn||b.title) + '"', 'data-shoot="' + esc(bkey(b)) + '"')).join('') || '<li class="empty">맞는 책이 없어요</li>'; });
+  shotsAll().then(a => { const d = a.filter(x => x.state === 'draft'); if (d.length && $('#pdraft')) $('#pdraft').innerHTML = `<button class="qbanner" type="button" id="pdGo"><span>등록하지 않은 사진 ${d.length}장이 있어요</span><span>확인 ›</span></button>`; });
+}
+$('#pick').addEventListener('click', async e => { const b = e.target.closest('[data-shoot]'); if (b) return openCam(b.dataset.shoot); if (e.target.closest('#pdGo')) { const d = (await shotsAll()).filter(x => x.state === 'draft'); PB = d[0].book; openAll(); } });
+
+// 사진은 용량이 커서 IndexedDB 에 둔다
+const DB = new Promise((ok, no) => { const r = indexedDB.open('small-library', 1); r.onupgradeneeded = () => r.result.createObjectStore('shots', { keyPath: 'id' }); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const tx = async (m, f) => { const d = await DB; return new Promise((ok, no) => { const t = d.transaction('shots', m), q = f(t.objectStore('shots')); t.oncomplete = () => ok(q?.result); t.onerror = () => no(t.error); t.onabort = () => no(t.error); }); };
+const shotPut = s => tx('readwrite', o => o.put(s)), shotDel = id => tx('readwrite', o => o.delete(id)), shotsAll = async () => ((await tx('readonly', o => o.getAll())) || []).sort((a, b) => a.at < b.at ? -1 : 1), shotGet = id => tx('readonly', o => o.get(id));
+
+const PV = $('#pv'); let PB = null, pTimer = null, pBusy = false, lastFlip = false, camTok = 0;
+const drafts = async () => (await shotsAll()).filter(x => x.state === 'draft' && x.book.key === PB.key);
+async function openCam(k){
+  const b = k ? findBook(k) : null; if (b) PB = { key: bkey(b), id: b.id, isbn: b.isbn, title: b.title, author: b.author }; if (!PB) return;
+  LS.set('pgLast', { ...LS.get('pgLast', {}), [PB.key]: Date.now() });
+  closeSheetQuiet(); stopCam(); $('#chk').hidden = true; $('#cam').hidden = false; $('#camT').textContent = PB.title; camCount();
+  if (k) lastFlip = false;
+  if (PV.srcObject) return; const tok = ++camTok; $('#pHint').textContent = '카메라를 켜는 중…';
+  try {
+    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } }, audio: false });
+    if (tok !== camTok || $('#cam').hidden) { st.getTracks().forEach(t => t.stop()); return; }
+    PV.srcObject = st; await PV.play();
+  } catch { $('#pHint').textContent = '카메라를 켤 수 없어요. 브라우저에서 카메라를 허용해 주세요'; return; }
+  clearInterval(pTimer); pTimer = setInterval(watch, 700);
+}
+function closeCam(){ camTok++; clearInterval(pTimer); PV.srcObject?.getTracks().forEach(t => t.stop()); PV.srcObject = null; $('#cam').hidden = true; }
+function closeSheetQuiet(){ $('#sheet').hidden = true; }
+async function camCount(){ const d = await drafts(), n = d.reduce((s, x) => s + x.pages.length, 0); $('#camN').textContent = n ? n + '쪽 찍음' : ''; $('#pDone').disabled = !n; }
+function watch(){
+  if (pBusy || PV.readyState < 2 || !PV.videoWidth) return; const a = PageScan.analyze(PV, lastFlip);
+  $('#cstage').classList.toggle('hit', a.ok); $('#pHint').textContent = a.ok ? (a.two ? '두 쪽이 잡혔어요. 찍으세요' : '한 쪽이 잡혔어요. 찍으세요') : '책을 화면에 가득 맞춰 주세요';
+}
+async function grab(){
+  const tr = PV.srcObject?.getVideoTracks()[0];
+  if (tr && 'ImageCapture' in window) { try { const bl = await Promise.race([new ImageCapture(tr).takePhoto(), new Promise((_, no) => setTimeout(() => no(1), 4000))]); const bm = await createImageBitmap(bl, { imageOrientation: 'from-image' }); if (Math.max(bm.width, bm.height) >= Math.max(PV.videoWidth, PV.videoHeight)) return bm; } catch {} }
+  const c = document.createElement('canvas'); c.width = PV.videoWidth; c.height = PV.videoHeight; c.getContext('2d').drawImage(PV, 0, 0); return c;
+}
+async function makeShot(src, force){
+  const a = PageScan.analyze(src, lastFlip); if (force) Object.assign(a, force);
+  if (a.flipSure && !force) { lastFlip = a.flip; }
+  const p = PageScan.prepare(src, a, a.two ? 2200 : 1700);
+  return { photo: p.whole.toDataURL('image/jpeg', .72), parts: p.parts.map(c => c.toDataURL('image/jpeg', .8)), two: a.two, warn: !a.ok ? '글줄을 못 찾았어요' : a.sharp < 45 ? '흔들린 것 같아요' : '' };
+}
+$('#pShot').addEventListener('click', async () => {
+  if (pBusy || !PV.videoWidth) return; pBusy = true; $('#pShot').disabled = true; $('#pHint').textContent = '잠시만요…';
+  try {
+    const m = await makeShot(await grab());
+    const s = { id: nid(), at: new Date().toISOString(), book: PB, photo: m.photo, parts: m.parts, two: m.two, warn: m.warn, state: 'draft', ocr: 'wait', pages: m.parts.map(() => ({ n: null, lines: [] })) };
+    await shotPut(s); try { navigator.vibrate?.(40); } catch {}
+    await camCount(); readShot(s.id);
+    if (LS.get('pgEach', true)) openOne(s.id); else toast(m.warn ? m.warn + '. 한번 확인해 주세요' : m.two ? '두 쪽을 찍었어요' : '한 쪽을 찍었어요');
+  } catch { toast('사진을 저장하지 못했어요. 다시 찍어 주세요'); }
+  pBusy = false; $('#pShot').disabled = false;
+});
+$('#camX').addEventListener('click', () => { closeCam(); if (!$('#vScan').hidden && segNow === 'pg') renderPick(); else if (!$('#vHome').hidden) renderHome(); });
+$('#pDone').addEventListener('click', () => { closeCam(); openAll(); });
+
+// ---------- 글 읽기 (구글 드라이브 글자 인식. 안 되면 밤에 Claude가 사진에서 읽는다)
+let ocrOff = false;
+function toLines(txt){
+  let n = null; const raw = String(txt).replace(/\r/g, '').split('\n').map(x => x.trim()).filter(Boolean).filter(x => !/^_{5,}$/.test(x));
+  for (const i of [raw.length - 1, 0]) if (raw[i] && /^\d{1,4}$/.test(raw[i])) { n = +raw[i]; raw.splice(i, 1); break; }
+  const paras = []; let cur = ''; for (const l of raw) { cur += (cur ? ' ' : '') + l; if (/[.?!…]["'”’」』)\]]*$/.test(l)) { paras.push(cur); cur = ''; } } if (cur) paras.push(cur);
+  const lines = paras.flatMap(p => p.split(/(?<=[.?!…]["'”’」』)\]]*)\s+(?=\S)/)).map(t => ({ t: t.trim(), m: false })).filter(x => x.t);
+  return { n, lines };
+}
+async function readShot(id){
+  const s = await shotGet(id); if (!s) return;
+  const set = async f => { const c = await shotGet(id); if (!c || c.ver !== s.ver) return; f(c); await shotPut(c); refreshChk(id); };
+  if (ocrOff || !navigator.onLine || !cfg) return set(c => c.ocr = 'off');
+  try {
+    const out = await Promise.all(s.parts.map(async im => { const r = await fetch(cfg.url, { method: 'POST', body: JSON.stringify({ key: cfg.key, action: 'ocr', image: im }) }); const j = await r.json(); if (!j.ok || typeof j.text !== 'string') throw new Error(j.error); return toLines(j.text); }));
+    if (out.length === 2) { if (out[0].n && !out[1].n) out[1].n = out[0].n + 1; if (out[1].n && !out[0].n) out[0].n = out[1].n - 1; }
+    await set(c => { c.pages = out; c.ocr = 'ok'; });
+  } catch { ocrOff = true; await set(c => c.ocr = 'off'); }
+}
+
+// ---------- 확인: 한 장씩 / 한번에
+let chkMode = '', chkId = '', chkSide = 0;
+const pname = (s, i) => s.pages[i].n ? s.pages[i].n + '쪽' : s.two ? (i ? '오른쪽' : '왼쪽') : '이 쪽';
+const nightTxt = '글과 연필 표시는 오늘 밤 Claude가 사진에서 읽어 노트에 옮겨요.';
+async function openOne(id, side){ chkMode = 'one'; chkId = id; if (side === undefined) chkSide = 0; else chkSide = side; closeCam(); await drawOne(); }
+async function drawOne(){
+  const s = await shotGet(chkId); if (!s) return openAll(); if (chkSide >= s.pages.length) chkSide = 0; const p = s.pages[chkSide], el = $('#chk'), sc = el.children[1]?.scrollTop || 0; el.hidden = false;
+  el.innerHTML = `<div class="chead"><button class="ic" type="button" data-c="all" aria-label="모두 보기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>${esc(s.book.title)}</b><span>${s.two ? '두 쪽' : '한 쪽'}</span></div>
+  <div><h2>${s.ocr === 'ok' ? '이렇게 읽었어요' : s.ocr === 'wait' ? '글을 읽고 있어요' : '사진을 확인해 주세요'}</h2>${s.warn ? `<p style="margin:6px 0"><span class="wtag">${esc(s.warn)}</span></p>` : ''}
+    <img class="pimg" src="${s.photo}" alt="찍은 페이지" style="margin-top:8px">
+    <div class="mini"><button type="button" data-c="flip">위아래 뒤집기</button><button type="button" data-c="turn">옆으로 돌리기</button><button type="button" data-c="split">${s.two ? '한 쪽으로 보기' : '두 쪽으로 나누기'}</button></div>
+    ${s.pages.length > 1 ? `<div class="seg" style="margin:14px 0 8px">${s.pages.map((_, i) => `<button type="button" data-side="${i}" aria-pressed="${i === chkSide}">${pname(s, i)}</button>`).join('')}</div>` : ''}
+    <p class="mut" style="display:flex;align-items:center;gap:10px"><label for="pno">쪽 번호</label><input class="pno" id="pno" inputmode="numeric" value="${p.n || ''}" placeholder="자동"></p>
+    ${s.ocr === 'ok' ? `${p.lines.map((l, i) => `<button class="ln" type="button" data-ln="${i}" aria-pressed="${l.m}">${esc(l.t)}</button>`).join('') || '<p class="mut">이 쪽에서는 글을 못 찾았어요.</p>'}<p class="mut">연필로 표시한 곳은 밤에 사진에서 찾아 넣어요. 더 넣고 싶은 문장은 눌러서 색칠해 주세요.</p><div class="mini"><button type="button" data-c="edit">글 고치기</button></div>` : s.ocr === 'wait' ? '<p class="mut">몇 초 걸려요. 기다리지 않고 다음 쪽을 찍어도 돼요.</p>' : `<p class="mut">${nightTxt} 글씨가 또렷한지만 봐 주세요.</p>`}
+  </div>
+  <div class="foot"><label style="display:flex;align-items:center;gap:10px;min-height:36px;font-size:14px;color:var(--mute)"><input type="checkbox" id="pgLater" ${LS.get('pgEach', true) ? '' : 'checked'} style="width:20px;height:20px;accent-color:#5b7bff">다음부터는 다 찍고 한번에 볼게요</label>
+    <div class="two"><button class="big2" type="button" data-c="re">다시 찍기</button><button class="big1" type="button" data-c="next">맞아요, 다음 쪽</button></div></div>`;
+  el.children[1].scrollTop = sc;
+}
+async function openAll(){ chkMode = 'all'; closeCam(); await drawAll(); }
+async function drawAll(){
+  if (!PB) return; const d = await drafts(), el = $('#chk'), sc = chkMode === 'all' ? el.children[1]?.scrollTop || 0 : 0; el.hidden = false; const n = d.reduce((s, x) => s + x.pages.length, 0), bad = d.filter(x => x.warn).length, wait = d.filter(x => x.ocr === 'wait').length;
+  if (!n) { el.hidden = true; return openCam(PB.key); }
+  el.innerHTML = `<div class="chead"><button class="ic" type="button" data-c="cam" aria-label="카메라로"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>${esc(PB.title)}</b><span>${d.length}장</span></div>
+  <div><h2>${n}쪽을 찍었어요</h2><p class="mut">${bad ? `<span class="wtag">확인할 사진 ${bad}장</span> ` : ''}${wait ? `${wait}장은 글을 읽는 중이에요.` : d.some(x => x.ocr === 'ok') ? '사진과 글을 비교해 보세요.' : nightTxt}</p>
+    ${[...d].sort((a, b) => !!b.warn - !!a.warn).map(s => `<div class="shotrow ${s.warn ? 'bad' : ''}"><button class="th" type="button" data-open="${s.id}" aria-label="크게 보기"><img class="pimg" src="${s.photo}" alt=""></button><div>${s.warn ? `<span class="wtag">${esc(s.warn)}</span><br>` : ''}<b>${s.pages[0].n ? s.pages.map(p => p.n).filter(Boolean).join('~') + '쪽' : s.two ? '두 쪽' : '한 쪽'}</b>
+      ${s.ocr === 'ok' ? s.pages.map(p => `<p>${p.lines.map(l => l.m ? `<mark>${esc(l.t)}</mark>` : esc(l.t)).join(' ')}</p>`).join('') : `<p style="color:var(--mute)">${s.ocr === 'wait' ? '글을 읽는 중…' : '글은 오늘 밤에 읽어요'}</p>`}
+      <div class="mini"><button type="button" data-open="${s.id}">크게 보기</button><button type="button" data-rm="${s.id}">빼기</button></div></div></div>`).join('')}</div>
+  <div class="foot"><div class="two"><button class="big2" type="button" data-c="cam">더 찍기</button><button class="big1" type="button" data-c="reg">${n}쪽 등록하기</button></div></div>`;
+  el.children[1].scrollTop = sc;
+}
+function refreshChk(id){ if ($('#chk').hidden) return; if (chkMode === 'one' && chkId === id && document.activeElement?.id !== 'pno' && !$('#edt')) drawOne(); else if (chkMode === 'all') drawAll(); }
+async function redo(s, f){ // 돌리기·나누기: 저장한 사진에서 다시 만든다
+  const im = new Image(); im.src = s.photo; await im.decode(); const a = f(PageScan.analyze(im, false)), p = PageScan.prepare(im, a, 2200);
+  Object.assign(s, { photo: p.whole.toDataURL('image/jpeg', .8), parts: p.parts.map(c => c.toDataURL('image/jpeg', .8)), two: a.two, pages: p.parts.map(() => ({ n: null, lines: [] })), ocr: 'wait', ver: (s.ver || 0) + 1 });
+  await shotPut(s); chkSide = 0; await drawOne(); readShot(s.id);
+}
+$('#chk').addEventListener('change', async e => {
+  if (e.target.id === 'pgLater') LS.set('pgEach', !e.target.checked);
+  if (e.target.id === 'pno') { const s = await shotGet(chkId), v = parseInt(e.target.value) || null; s.pages[chkSide].n = v; if (v && s.two) { const o = s.pages[1 - chkSide]; if (!o.n) o.n = chkSide ? v - 1 : v + 1; } await shotPut(s); }
+});
+$('#chk').addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return; const c = t.dataset.c;
+  if (t.dataset.open) return openOne(t.dataset.open);
+  if (t.dataset.rm) { await shotDel(t.dataset.rm); toast('뺐어요'); return drawAll(); }
+  if (t.dataset.side) { chkSide = +t.dataset.side; return drawOne(); }
+  if (t.dataset.ln) { const s = await shotGet(chkId), l = s.pages[chkSide].lines[+t.dataset.ln]; l.m = !l.m; await shotPut(s); t.setAttribute('aria-pressed', l.m); return; }
+  if (c === 'all') return openAll();
+  if (c === 'cam' || c === 'next') return openCam();
+  if (c === 're') { await shotDel(chkId); return openCam(); }
+  if (c === 'flip') { const s = await shotGet(chkId); lastFlip = !lastFlip; return redo(s, a => ({ ...a, side: false, flip: true, two: s.two })); }
+  if (c === 'turn') { const s = await shotGet(chkId); return redo(s, a => ({ ...a, side: true, flip: true, two: s.two ? false : a.two })); }
+  if (c === 'split') { const s = await shotGet(chkId); return redo(s, a => ({ ...a, side: false, flip: false, two: !s.two, gx: a.gx || .5 })); }
+  if (c === 'edit') { const s = await shotGet(chkId), side = chkSide; openSheet(`<h2>${pname(s, side)} 글 고치기</h2><textarea class="ta" id="edt" rows="12">${esc(s.pages[side].lines.map(l => l.t).join('\n'))}</textarea><div class="row"><button class="btn grow" type="button" data-close>취소</button><button class="btn acc grow" type="button" id="edSave">저장</button></div>`);
+    $('#edSave').onclick = async () => { const old = new Set(s.pages[side].lines.filter(l => l.m).map(l => l.t)), q = await shotGet(s.id); q.pages[side].lines = $('#edt').value.split('\n').map(x => x.trim()).filter(Boolean).map(t => ({ t, m: old.has(t) })); q.edited = true; await shotPut(q); $('#sheetBody').innerHTML = ''; $('#sheet').hidden = true; drawOne(); }; return; }
+  if (c === 'reg') { t.disabled = true; const d = await drafts(); for (const s of d) { s.state = 'ready'; await shotPut(s); } $('#chk').hidden = true; toast(`${d.reduce((n, x) => n + x.pages.length, 0)}쪽을 등록했어요. 오늘 밤 노트에 정리해요`); go('vHome'); sendPages(); }
+});
+let pSending = false;
+async function sendPages(){
+  if (!cfg || pSending || !navigator.onLine) return paintQ(); pSending = true;
+  try { for (const s of (await shotsAll()).filter(x => x.state === 'ready')) {
+    const page = { id: s.id, at: s.at, bookId: s.book.id, isbn: s.book.isbn, title: s.book.title, author: s.book.author, two: s.two, edited: !!s.edited, read: s.ocr === 'ok', pages: s.pages, photo: s.photo };
+    const j = await (await fetch(cfg.url, { method: 'POST', body: JSON.stringify({ key: cfg.key, action: 'page', page }) })).json();
+    if (!j.ok || !(j.saved || []).includes(s.id)) throw new Error(j.error); await shotDel(s.id); paintQ();
+  } } catch {} pSending = false; paintQ();
+}
+async function paintQ(){ const n = (await shotsAll()).filter(x => x.state === 'ready').length; const el = $('#pwait'); if (el) el.innerHTML = n ? `<div class="qbanner"><span>보낼 페이지 사진 ${n}장이 폰에 있어요</span><button type="button" class="btn" id="pSendNow">보내기</button></div>` : ''; }
+// ---------- 노트에 정리된 결과
+function presHTML(){
+  const by = new Map(); for (const r of PRES) { const k = r.status === '확인' ? r.id : r.at + r.title; if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
+  setTimeout(paintQ); const add = d => new Date(+new Date(d) + 7 * 864e5), today = new Date();
+  return '<div id="pwait"></div>' + [...by.values()].sort((a, b) => a[0].at < b[0].at ? 1 : -1).filter(g => g[0].status === '확인' || today - new Date(g[0].at) < 8 * 864e5).slice(0, 4).map(g => {
+    const r = g[0], pg = g.flatMap(x => x.pages || []).filter(Boolean).sort((a, b) => a - b), rg = pg.length ? (pg.length > 1 ? pg[0] + '~' + pg[pg.length - 1] : pg[0]) + '쪽' : '';
+    if (r.status === '확인') return `<div class="rcard ask"><b>못 읽은 곳이 있어요</b><small>${esc(r.title)} ${esc(rg)}</small><span>${esc(r.msg || '')}</span>${LS.get('ans', {})[r.id] ? '<small>답을 보냈어요. 오늘 밤 노트에 넣어요</small>' : `<textarea rows="2" data-ansfor="${esc(r.id)}" placeholder="책을 보고 적어 주세요"></textarea><button class="btn acc" type="button" data-ans="${esc(r.id)}">보내기</button>`}</div>`;
+    const ch = [...new Set(g.map(x => x.chapter).filter(Boolean))].join(', '), mk = g.reduce((n, x) => n + (+x.marks || 0), 0), own = g.reduce((n, x) => n + (+x.own || 0), 0), kp = g.every(x => x.keep), del = add(r.at), ids = g.map(x => x.id).join(',');
+    return `<div class="rcard"><small>${esc(r.title)} ${esc(rg)}</small><b>${esc(ch || '찍은 페이지')} 노트에 정리했어요</b><small>${[mk ? `표시한 곳 ${mk}곳` : '', own ? `내 생각 ${own}곳` : ''].filter(Boolean).join(', ')}</small><small>${kp ? '사진을 계속 보관해요' : `사진은 ${del.getMonth() + 1}월 ${del.getDate()}일부터 지워요`}</small><div class="mini">${r.note ? `<a class="btn" style="display:inline-flex;align-items:center;color:inherit;text-decoration:none;min-height:40px;font-size:13px" href="obsidian://open?vault=ReaDelight&file=${encodeURIComponent(r.note)}">노트 열기</a>` : ''}<button type="button" data-keep="${esc(ids)}" data-on="${kp ? '' : 1}">${kp ? '다시 지우기로' : '사진 보관하기'}</button></div></div>`;
+  }).join('');
+}
+const post = o => fetch(cfg.url, { method: 'POST', body: JSON.stringify({ key: cfg.key, ...o }) }).then(r => r.json());
+$('#home').addEventListener('click', async e => {
+  if (e.target.closest('#pSendNow')) return sendPages();
+  const k = e.target.closest('[data-keep]'); if (k) { const on = !!k.dataset.on; k.disabled = true; try { for (const id of k.dataset.keep.split(',')) { const j = await post({ action: 'keep', id, keep: on }); if (!j.ok) throw 0; PRES.filter(r => r.id === id).forEach(r => r.keep = on); } LS.set('pres', PRES); toast(on ? '사진을 보관할게요' : '다시 지우기로 했어요'); } catch { toast('연결이 안 돼요. 잠시 뒤 다시 눌러 주세요'); } return renderHome(); }
+  const a = e.target.closest('[data-ans]'); if (a) { const id = a.dataset.ans, text = document.querySelector(`[data-ansfor="${id}"]`).value.trim(); if (!text) return toast('읽은 내용을 적어 주세요'); a.disabled = true; try { const j = await post({ action: 'answer', id, text }); if (!j.ok) throw 0; LS.set('ans', { ...LS.get('ans', {}), [id]: 1 }); toast('보냈어요'); renderHome(); } catch { a.disabled = false; toast('연결이 안 돼요. 잠시 뒤 다시 보내 주세요'); } }
+});
+document.addEventListener('click', e => { const b = e.target.closest('[data-pshoot]'); if (b) openCam(b.dataset.pshoot); });
+document.addEventListener('visibilitychange', () => { if ($('#cam').hidden) return; if (document.hidden) { clearInterval(pTimer); PV.srcObject?.getTracks().forEach(t => t.stop()); PV.srcObject = null; } else openCam(); });
+
 // ---------- start
 function showSetup(){
   $('#app').innerHTML = `<div class="setup"><h1 style="margin:0;font-size:24px">처음 한 번 연결해요</h1><p style="color:var(--mute);margin:0">Claude가 드린 <b>설정 링크</b>를 이 폰에서 열면 자동으로 연결돼요. 아니면 아래 두 칸을 채워 주세요.</p>
@@ -412,9 +653,9 @@ function showSetup(){
 }
 if (!cfg) showSetup();
 else {
-  saveQ(); renderHome(); loadLib().then(() => { if (!$('#vHome').hidden) renderHome(); }); flush();
-  addEventListener('online', flush);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) flush(); });
+  saveQ(); renderHome(); loadLib().then(() => { if (!$('#vHome').hidden) renderHome(); }); flush(); sendPages();
+  addEventListener('online', () => { flush(); sendPages(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { flush(); sendPages(); } });
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>

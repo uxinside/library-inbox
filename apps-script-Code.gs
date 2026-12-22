@@ -43,6 +43,7 @@ function doPost(e) {
   if (!ok_(body.key)) return out_({ ok: false, error: 'key' });
   if (body.action === 'ocr') { try { return out_({ ok: true, text: ocr_(body.image) }); } catch (err) { return out_({ ok: false, error: String(err) }); } }
   if (body.action === 'keep') { setKeep_(String(body.id || ''), !!body.keep); return out_({ ok: true }); }
+  if (body.action === 'answer') { setAnswer_(String(body.id || ''), String(body.text || '').slice(0, 4000)); return out_({ ok: true }); }
   if (body.action === 'page') { savePage_(body.page || {}); return out_({ ok: true, saved: [body.page.id] }); }
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
@@ -145,6 +146,12 @@ function readJson_(folder, name) { const f = file_(folder, name); if (!f) return
 function setKeep_(id, keep) {
   const d = pagesDir_(), k = readJson_(d, '보관.json'); if (keep) k[id] = true; else delete k[id];
   const f = file_(d, '보관.json'), t = JSON.stringify(k); if (f) f.setContent(t); else d.createFile('보관.json', t, 'application/json');
+}
+// 못 읽은 곳에 대한 폴의 답 (밤 동기화가 읽어 노트에 넣는다)
+function setAnswer_(id, text) {
+  if (!/^[A-Za-z0-9]{6,40}$/.test(id) || !text) throw new Error('answer');
+  const d = pagesDir_(), a = readJson_(d, '답변.json'); a[id] = { text, at: new Date().toISOString() };
+  const f = file_(d, '답변.json'), t = JSON.stringify(a); if (f) f.setContent(t); else d.createFile('답변.json', t, 'application/json');
 }
 // 처리.json (밤 동기화가 씀): {"done": {id: {at:'YYYY-MM-DD', status:'완료'|'확인', title, bookId, note, chapter, pages:[..], marks, own, msg}}}
 function pageResults_() {
