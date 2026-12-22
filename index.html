@@ -400,7 +400,7 @@ function renderHome(){
     <h2 class="big">책 <em>${own.length.toLocaleString('ko-KR')}</em>권이<br>기다려요</h2>
     <div class="kp"><div><b>${reading.length}</b><span>읽는 중</span></div><div><b>${own.filter(b=>b.in.startsWith(y)).length}</b><span>${y} 들임</span></div><div><b>${all.filter(b=>b.done.startsWith(y)).length}</b><span>${y} 완독</span></div><div><b>${wish.length}</b><span>위시</span></div></div>
     <button class="cta" type="button" data-go="vScan"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg></i><span><b>책 찍기</b><small>바코드를 비추면 서재에 있는지 바로 알려 줘요</small></span></button>
-    ${(()=>{ const b = readingFirst()[0]; return b ? `<button class="cta" type="button" data-shoot="${esc(b.id||b.isbn||b.title)}" style="background:var(--card);border:1px solid var(--line);color:var(--ink)"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></svg></i><span><b>페이지 찍기</b><small>${esc(b.title)}</small></span></button>` : ''; })()}
+    ${(()=>{ const b = readingFirst()[0]; return `<button class="cta" type="button" ${b ? `data-shoot="${esc(bkey(b))}"` : 'data-go="vScan" data-pg="1"'} style="background:var(--card);border:1px solid var(--line);color:var(--ink)"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></svg></i><span><b>페이지 찍기</b><small>${esc(b ? b.title : '책을 고르고 페이지를 찍어요')}</small></span></button>`; })()}
     <div id="pres">${presHTML()}</div>
     ${picksHTML(all)}
     ${Q.length ? `<button class="qbanner" type="button" id="qban"><span>보낼 기록 ${Q.length}건이 폰에 있어요</span><span>보기 ›</span></button>` : ''}
@@ -414,7 +414,7 @@ function renderHome(){
 }
 $('#home').addEventListener('click', e => {
   const sh = e.target.closest('[data-shoot]'); if (sh) return openCam(sh.dataset.shoot);
-  const g = e.target.closest('[data-go]'); if (g) return go(g.dataset.go);
+  const g = e.target.closest('[data-go]'); if (g) { segNow = g.dataset.pg ? 'pg' : 'in'; return go(g.dataset.go); }
   const f = e.target.closest('[data-filter]'); if (f) { shelfF = f.dataset.filter; return go('vShelf'); }
   if (e.target.closest('#qban')) return $('#qBtn').click();
 });
@@ -471,14 +471,17 @@ const findBook = k => books().find(b => b.id === k || b.isbn === k || b.title ==
 // 지금 읽는 책 먼저: 최근에 찍은 책 > 읽는 중(최근 시작 순) > 정리하다 만 책 > 최근 완독
 function readingFirst(){
   const last = LS.get('pgLast', {}), key = b => Math.max(last[bkey(b)] || 0, b.start ? +new Date(b.start) : 0);
-  return books().filter(b => b.status === '읽는 중').sort((a, b) => key(b) - key(a));
+  const all = books().filter(b => b.status !== '위시'), now = all.filter(b => b.status === '읽는 중').sort((a, b) => key(b) - key(a)); if (now.length) return now;
+  // 읽는 중으로 적은 책이 없으면: 최근에 페이지를 찍은 책 > 노트를 정리하다 만 책(최근에 들이거나 읽은 순)
+  const shot = all.filter(b => last[bkey(b)]).sort((a, b) => last[bkey(b)] - last[bkey(a)]), day = b => [b.done, b.start, b.in].filter(Boolean).sort().pop() || '';
+  return [...shot, ...all.filter(b => b.chD && b.chD < b.chN && !last[bkey(b)]).sort((a, b) => day(a) < day(b) ? 1 : -1)].slice(0, 1);
 }
 function renderPick(){
   const last = LS.get('pgLast', {}), now = readingFirst(), has = new Set(now.map(bkey));
   const rest = books().filter(b => b.status !== '위시' && !has.has(bkey(b)) && (last[bkey(b)] || b.done || b.start || (b.chN && b.chD < b.chN)))
     .map(b => ({ b, k: Math.max(last[bkey(b)] || 0, b.done ? +new Date(b.done) : 0, b.start ? +new Date(b.start) : 0) })).sort((x, y) => y.k - x.k).slice(0, 8).map(x => x.b);
   $('#pick').innerHTML = `<h2>어떤 책을 찍을까요?</h2><div id="pdraft"></div>
-    ${now.length ? `<p class="hello">지금 읽는 책</p>${now.slice(0, 3).map(b => `<button class="now" type="button" data-shoot="${esc(bkey(b))}"><span class="cv" style="background:${colOf(b.title)}">${esc([...b.title][0]||'')}${cvIn(b)}</span><span><b>${esc(b.title)}</b><small>${esc(b.author)}</small><small>${esc(b.page ? b.page + '쪽까지 읽음' : b.chN ? `${b.chN}장 중 ${b.chD}장 정리` : dot(b.start) + ' 시작')}</small></span></button>`).join('')}` : ''}
+    ${now.length ? `<p class="hello">${now[0].status === '읽는 중' ? '지금 읽는 책' : '이어서 정리할 책'}</p>${now.slice(0, 3).map(b => `<button class="now" type="button" data-shoot="${esc(bkey(b))}"><span class="cv" style="background:${colOf(b.title)}">${esc([...b.title][0]||'')}${cvIn(b)}</span><span><b>${esc(b.title)}</b><small>${esc(b.author)}</small><small>${esc(b.page ? b.page + '쪽까지 읽음' : b.chN ? `${b.chN}장 중 ${b.chD}장 정리` : dot(b.start) + ' 시작')}</small></span></button>`).join('')}` : ''}
     <p class="hello" style="margin-top:14px">최근에 읽은 책</p><ul class="rows">${rest.map(b => rowHTML(b).replace('data-book="' + esc(b.isbn||b.title) + '"', 'data-shoot="' + esc(bkey(b)) + '"')).join('') || '<li class="empty">아직 없어요</li>'}</ul>
     <div class="search" style="position:static;margin-top:10px"><input type="search" id="pq" placeholder="다른 책 찾기 (제목, 저자)" autocomplete="off"></div><ul class="rows" id="pres2"></ul>`;
   $('#pq').addEventListener('input', () => { const n = norm($('#pq').value); $('#pres2').innerHTML = n.length < 2 ? '' : books().filter(b => b.status !== '위시' && (norm(b.title).includes(n) || norm(b.author).includes(n))).slice(0, 12).map(b => rowHTML(b).replace('data-book="' + esc(b.isbn||b.title) + '"', 'data-shoot="' + esc(bkey(b)) + '"')).join('') || '<li class="empty">맞는 책이 없어요</li>'; });
