@@ -92,7 +92,8 @@ video{width:100%;height:100%;object-fit:cover;display:block}
 .rows li button{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;text-align:left}
 .rows .cv{width:38px;height:54px;border-radius:6px;display:grid;place-items:center;font-weight:800;color:#fff}
 .rows b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rows small{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rows .st{font-size:12px;font-weight:700;color:var(--mute)}
+.rows .st{font-size:12px;font-weight:700;color:var(--mute);display:grid;justify-items:end;gap:2px}.rt{display:inline-flex;align-items:center;gap:3px;color:#f7c873;font-size:14px;font-weight:800;white-space:nowrap}
+.srow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 0 6px;font-size:13px;color:var(--mute);font-weight:700}.srow select{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px;font-weight:700}
 .rows .st.hot{color:#d9480f}
 .pbar{display:block;height:3px;border-radius:9px;background:var(--line);margin-top:5px;overflow:hidden;max-width:160px}.pbar i{display:block;height:100%;background:#3355ff}
 .pl{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12px;font-weight:700;color:var(--mute)}.pl .pbar{margin:0;flex:0 1 90px;min-width:20px}.pbar.pn i{background:#2f9e44}
@@ -187,7 +188,7 @@ nav.tabs button[aria-current=page]{color:var(--ink)}nav.tabs button[aria-current
     </section>
     <section class="view" id="vShelf" hidden><div class="pad">
       <div class="search"><input type="search" id="sq" placeholder="제목, 저자, 출판사" autocomplete="off"><div class="chips" id="schips"></div></div>
-      <ul class="rows" id="srows"></ul><button class="btn" id="smore" type="button" hidden style="width:100%;margin-top:10px">더 보기</button>
+      <div class="srow"><span id="scount"></span><select id="ssort" aria-label="정렬"><option value="in">최근 들인 순</option><option value="rate">만족도 높은 순</option><option value="done">최근 완독 순</option><option value="title">제목 순</option></select></div><ul class="rows" id="srows"></ul><button class="btn" id="smore" type="button" hidden style="width:100%;margin-top:10px">더 보기</button>
     </div></section>
   </div>
   <nav class="tabs" aria-label="화면">
@@ -377,13 +378,14 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stopC
 // ---------- book helpers (목록 v2: [isbn, 제목, 저자, 상태, 들인날, 주제, 출판사, 시작일, 완독일])
 const COL = ['#3355ff','#0f766e','#b45309','#7e22ce','#be185d','#15803d','#0369a1','#475569','#9a3412','#4d7c0f'];
 const colOf = t => { let h = 0; for (const ch of String(t)) h = (h*31 + ch.codePointAt(0)) >>> 0; return COL[h % COL.length]; };
-const B = b => ({ isbn:b[0], title:b[1], author:b[2], status:b[3], in:b[4]||'', genre:b[5]||'', pub:b[6]||'', start:b[7]||'', done:b[8]||'', cover:b[9]||'', wrote:!!b[10], page:+b[11]||0, pages:+b[12]||0, id:b[13]||'', chD:+b[14]||0, chN:+b[15]||0 });
+const B = b => ({ isbn:b[0], title:b[1], author:b[2], status:b[3], in:b[4]||'', genre:b[5]||'', pub:b[6]||'', start:b[7]||'', done:b[8]||'', cover:b[9]||'', wrote:!!b[10], page:+b[11]||0, pages:+b[12]||0, id:b[13]||'', chD:+b[14]||0, chN:+b[15]||0, rate:+b[16]||0 });
+const star = b => b.rate ? `<span class="rt" aria-label="만족도 10점 만점에 ${b.rate}점"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.500l2.900 6.100 6.600.900-4.800 4.600 1.200 6.600L12 17.500l-5.900 3.200 1.200-6.600L2.500 9.500l6.600-.900z"/></svg>${b.rate}점</span>` : '';
 const progTxt = b => b.page ? (b.pages ? `p.${b.page}/${b.pages} · ${Math.min(100,Math.round(b.page/b.pages*100))}%` : `p.${b.page}`) : '';
 const dayN = d => Math.round((new Date(new Date(Date.now()+9*3600e3).toISOString().slice(0,10)) - new Date(d)) / 864e5);
 const cvIn = (b, big) => b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy" onerror="this.remove()">` : '';
 const books = () => LIB.books.map(B);
 const dot = d => d ? d.replaceAll('-','.') : '';
-function rowHTML(b, right, hot){ const pr = b.page && b.pages && b.status!=='완독' ? `<span class="pbar"><i style="width:${Math.min(100,b.page/b.pages*100)}%"></i></span>` : b.chN ? `<span class="pl"><span class="pbar pn"><i style="width:${b.chD/b.chN*100}%"></i></span>정리 ${b.chD}/${b.chN}장</span>` : ''; return `<li><button type="button" data-book="${esc(b.isbn||b.title)}"><span class="cv" style="background:${colOf(b.title)}">${esc([...b.title][0]||'')}${cvIn(b)}</span><span><b>${esc(b.title)}</b><small>${esc([b.author, b.genre].filter(Boolean).join(' · '))}</small>${pr}</span><span class="st${hot?' hot':''}">${esc(right ?? b.status)}</span></button></li>`; }
+function rowHTML(b, right, hot){ const pr = b.page && b.pages && b.status!=='완독' ? `<span class="pbar"><i style="width:${Math.min(100,b.page/b.pages*100)}%"></i></span>` : b.chN ? `<span class="pl"><span class="pbar pn"><i style="width:${b.chD/b.chN*100}%"></i></span>정리 ${b.chD}/${b.chN}장</span>` : ''; return `<li><button type="button" data-book="${esc(b.isbn||b.title)}"><span class="cv" style="background:${colOf(b.title)}">${esc([...b.title][0]||'')}${cvIn(b)}</span><span><b>${esc(b.title)}</b><small>${esc([b.author, b.genre].filter(Boolean).join(' · '))}</small>${pr}</span><span class="st${hot?' hot':''}">${star(b)}${esc(right ?? b.status)}</span></button></li>`; }
 function tileHTML(b){ return `<button class="tile" type="button" data-book="${esc(b.isbn||b.title)}"><span class="cv" style="background:${colOf(b.title)}">${esc(b.title)}${cvIn(b)}</span><small>${esc(b.author||'')}</small></button>`; }
 function picksHTML(all){
   const P = LIB.picks || []; if (!P.length) return '';
@@ -425,11 +427,14 @@ function renderShelf(){
   const q = norm($('#sq').value);
   let list = books().filter(b => shelfF === '전체' ? b.status !== '위시' : b.status === shelfF);
   if (q) list = list.filter(b => norm(b.title).includes(q) || norm(b.author).includes(q) || norm(b.pub).includes(q));
-  list.sort((a,b) => (a.in||'') < (b.in||'') ? 1 : -1);
+  const so = $('#ssort').value, dn = (a,b,k) => (a[k]||'') < (b[k]||'') ? 1 : (a[k]||'') > (b[k]||'') ? -1 : 0;
+  list.sort((a,b) => so === 'rate' ? b.rate - a.rate || dn(a,b,'done') : so === 'title' ? a.title.localeCompare(b.title,'ko') : dn(a,b,so));
+  $('#scount').textContent = `${list.length.toLocaleString('ko-KR')}권`;
   $('#srows').innerHTML = list.slice(0, shelfN).map(b => rowHTML(b)).join('') || `<li class="empty">${q ? '맞는 책이 없어요' : '책이 없어요'}</li>`;
   $('#smore').hidden = list.length <= shelfN; $('#smore').textContent = `더 보기 (${list.length - shelfN}권 남음)`;
 }
 $('#schips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { shelfF = b.dataset.f; shelfN = 60; renderShelf(); } });
+$('#ssort').value = LS.get('ssort', 'in'); $('#ssort').addEventListener('change', () => { LS.set('ssort', $('#ssort').value); shelfN = 60; renderShelf(); });
 $('#sq').addEventListener('input', () => { shelfN = 60; renderShelf(); });
 $('#smore').addEventListener('click', () => { shelfN += 60; renderShelf(); });
 document.addEventListener('click', e => {
@@ -439,7 +444,7 @@ document.addEventListener('click', e => {
     : (b.status==='읽는 중' || b.status==='멈춤') ? `<button class="btn acc grow" type="button" data-act2="진도">몇 쪽까지 읽었어요</button><button class="btn grow" type="button" data-act2="완독">다 읽었어요</button><button class="btn grow" type="button" data-act2="중단">그만 읽을래요</button>`
     : `<button class="btn acc grow" type="button" data-act2="시작">${b.done ? '다시 읽기 시작' : '읽기 시작'}</button>`;
   openSheet(`<div class="bk">${b.cover?`<img src="${esc(b.cover)}" alt="">`:`<div class="ph" style="background:${colOf(b.title)};color:#fff">${esc([...b.title][0]||'')}</div>`}<div><span class="tag ${b.status==='위시'?'t-wish':'t-yes'}">${esc(b.status)}</span><b>${esc(b.title)}</b><small>${esc(b.author)}</small></div></div>
-    <dl class="dl">${[['출판사',b.pub],['주제',b.genre],['ISBN',b.isbn],['들인 날',dot(b.in)],['시작',dot(b.start)],['진도',progTxt(b)],['장별 정리',b.chN?`${b.chN}장 중 ${b.chD}장`:''],['완독',dot(b.done)]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    <dl class="dl">${[['출판사',b.pub],['주제',b.genre],['ISBN',b.isbn],['들인 날',dot(b.in)],['시작',dot(b.start)],['진도',progTxt(b)],['장별 정리',b.chN?`${b.chN}장 중 ${b.chD}장`:''],['완독',dot(b.done)],['만족도',b.rate?b.rate+'점 (10점 만점)':'']].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
     <div class="row">${acts}</div>
     ${b.status==='위시' ? '' : `<div class="row"><button class="btn grow" type="button" data-pshoot="${esc(b.id||b.isbn||b.title)}">페이지 찍기</button></div>`}
     <div class="row" id="progRow" hidden><input id="pgNow" type="number" inputmode="numeric" placeholder="지금 쪽" style="flex:1;min-width:0"><input id="pgAll" type="number" inputmode="numeric" placeholder="전체 쪽수" value="${b.pages||''}" style="flex:1;min-width:0"><button class="btn acc" type="button" id="pgGo">기록</button></div>
@@ -450,7 +455,7 @@ document.addEventListener('click', e => {
   const mark = (kind, extra={}) => {
     enqueue({ kind, isbn:b.isbn, title:b.title, author:b.author, ...extra });
     const row = LIB.books.find(x => (x[0]||x[1]) === (b.isbn||b.title));
-    if (row) { if (kind==='진도') { row[11]=extra.page; if (extra.pages) row[12]=extra.pages; if (row[3]==='멈춤') row[3]='읽는 중'; } if (kind==='구입') { row[3]='소장'; row[4]=today; } if (kind==='시작') { row[3]='읽는 중'; row[7]=today; } if (kind==='완독') { row[3]='완독'; row[8]=today; } if (kind==='중단') row[3]='소장'; LS.set('lib', LIB); }
+    if (row) { if (kind==='진도') { row[11]=extra.page; if (extra.pages) row[12]=extra.pages; if (row[3]==='멈춤') row[3]='읽는 중'; } if (kind==='구입') { row[3]='소장'; row[4]=today; } if (kind==='시작') { row[3]='읽는 중'; row[7]=today; } if (kind==='완독') { row[3]='완독'; row[8]=today; const m = /만족도 ([\d.]+)/.exec(extra.memo||''); if (m) row[16] = Math.round(m[1]*100)/10; } if (kind==='중단') row[3]='소장'; LS.set('lib', LIB); }
     toast({진도:'몇 쪽까지 읽었는지 기록했어요', 구입:'산 책으로 기록했어요', 시작:'읽기 시작을 기록했어요', 완독:'완독을 기록했어요', 중단:'그만 읽기를 기록했어요'}[kind]); closeSheet(); if (!$('#vShelf').hidden) renderShelf();
   };
   $('#sheetBody').querySelector('#pgGo')?.addEventListener('click', () => { const pg = parseInt($('#pgNow').value), tot = parseInt($('#pgAll').value); if (!(pg>0)) { toast('지금 몇 쪽인지 적어 주세요'); return; } mark('진도', { page:pg, pages: tot>0 ? tot : null, memo: tot>0 ? `p.${pg} / 전체 ${tot}쪽` : `p.${pg}` }); });
