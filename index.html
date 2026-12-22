@@ -95,6 +95,7 @@ video{width:100%;height:100%;object-fit:cover;display:block}
 .rows .st{font-size:12px;font-weight:700;color:var(--mute)}
 .rows .st.hot{color:#d9480f}
 .pbar{display:block;height:3px;border-radius:9px;background:var(--line);margin-top:5px;overflow:hidden;max-width:160px}.pbar i{display:block;height:100%;background:#3355ff}
+.pl{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12px;font-weight:700;color:var(--mute)}.pl .pbar{margin:0;flex:0 1 90px;min-width:20px}.pbar.pn i{background:#2f9e44}
 .picks{display:grid;gap:10px}
 .pk{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;width:100%;text-align:left;background:var(--card,#fff);border:1px solid var(--line);border-radius:16px;padding:12px;color:inherit}
 .pk .cv{width:54px;height:78px;border-radius:7px;display:grid;place-items:center;font-weight:800;color:#fff;position:relative;overflow:hidden}
@@ -326,13 +327,13 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) stopC
 // ---------- book helpers (목록 v2: [isbn, 제목, 저자, 상태, 들인날, 주제, 출판사, 시작일, 완독일])
 const COL = ['#3355ff','#0f766e','#b45309','#7e22ce','#be185d','#15803d','#0369a1','#475569','#9a3412','#4d7c0f'];
 const colOf = t => { let h = 0; for (const ch of String(t)) h = (h*31 + ch.codePointAt(0)) >>> 0; return COL[h % COL.length]; };
-const B = b => ({ isbn:b[0], title:b[1], author:b[2], status:b[3], in:b[4]||'', genre:b[5]||'', pub:b[6]||'', start:b[7]||'', done:b[8]||'', cover:b[9]||'', wrote:!!b[10], page:+b[11]||0, pages:+b[12]||0, id:b[13]||'' });
+const B = b => ({ isbn:b[0], title:b[1], author:b[2], status:b[3], in:b[4]||'', genre:b[5]||'', pub:b[6]||'', start:b[7]||'', done:b[8]||'', cover:b[9]||'', wrote:!!b[10], page:+b[11]||0, pages:+b[12]||0, id:b[13]||'', chD:+b[14]||0, chN:+b[15]||0 });
 const progTxt = b => b.page ? (b.pages ? `p.${b.page}/${b.pages} · ${Math.min(100,Math.round(b.page/b.pages*100))}%` : `p.${b.page}`) : '';
 const dayN = d => Math.round((new Date(new Date(Date.now()+9*3600e3).toISOString().slice(0,10)) - new Date(d)) / 864e5);
 const cvIn = (b, big) => b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy" onerror="this.remove()">` : '';
 const books = () => LIB.books.map(B);
 const dot = d => d ? d.replaceAll('-','.') : '';
-function rowHTML(b, right, hot){ const pr = b.page && b.pages ? `<span class="pbar"><i style="width:${Math.min(100,b.page/b.pages*100)}%"></i></span>` : ''; return `<li><button type="button" data-book="${esc(b.isbn||b.title)}"><span class="cv" style="background:${colOf(b.title)}">${esc([...b.title][0]||'')}${cvIn(b)}</span><span><b>${esc(b.title)}</b><small>${esc([b.author, b.genre].filter(Boolean).join(' · '))}</small>${pr}</span><span class="st${hot?' hot':''}">${esc(right ?? b.status)}</span></button></li>`; }
+function rowHTML(b, right, hot){ const pr = b.page && b.pages && b.status!=='완독' ? `<span class="pbar"><i style="width:${Math.min(100,b.page/b.pages*100)}%"></i></span>` : b.chN ? `<span class="pl"><span class="pbar pn"><i style="width:${b.chD/b.chN*100}%"></i></span>정리 ${b.chD}/${b.chN}장</span>` : ''; return `<li><button type="button" data-book="${esc(b.isbn||b.title)}"><span class="cv" style="background:${colOf(b.title)}">${esc([...b.title][0]||'')}${cvIn(b)}</span><span><b>${esc(b.title)}</b><small>${esc([b.author, b.genre].filter(Boolean).join(' · '))}</small>${pr}</span><span class="st${hot?' hot':''}">${esc(right ?? b.status)}</span></button></li>`; }
 function tileHTML(b){ return `<button class="tile" type="button" data-book="${esc(b.isbn||b.title)}"><span class="cv" style="background:${colOf(b.title)}">${esc(b.title)}${cvIn(b)}</span><small>${esc(b.author||'')}</small></button>`; }
 function picksHTML(all){
   const P = LIB.picks || []; if (!P.length) return '';
@@ -385,7 +386,7 @@ document.addEventListener('click', e => {
     : (b.status==='읽는 중' || b.status==='멈춤') ? `<button class="btn acc grow" type="button" data-act2="진도">몇 쪽까지 읽었어요</button><button class="btn grow" type="button" data-act2="완독">다 읽었어요</button><button class="btn grow" type="button" data-act2="중단">그만 읽을래요</button>`
     : `<button class="btn acc grow" type="button" data-act2="시작">${b.done ? '다시 읽기 시작' : '읽기 시작'}</button>`;
   openSheet(`<div class="bk">${b.cover?`<img src="${esc(b.cover)}" alt="">`:`<div class="ph" style="background:${colOf(b.title)};color:#fff">${esc([...b.title][0]||'')}</div>`}<div><span class="tag ${b.status==='위시'?'t-wish':'t-yes'}">${esc(b.status)}</span><b>${esc(b.title)}</b><small>${esc(b.author)}</small></div></div>
-    <dl class="dl">${[['출판사',b.pub],['주제',b.genre],['ISBN',b.isbn],['들인 날',dot(b.in)],['시작',dot(b.start)],['진도',progTxt(b)],['완독',dot(b.done)]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    <dl class="dl">${[['출판사',b.pub],['주제',b.genre],['ISBN',b.isbn],['들인 날',dot(b.in)],['시작',dot(b.start)],['진도',progTxt(b)],['장별 정리',b.chN?`${b.chN}장 중 ${b.chD}장`:''],['완독',dot(b.done)]].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
     <div class="row">${acts}</div>
     <div class="row" id="progRow" hidden><input id="pgNow" type="number" inputmode="numeric" placeholder="지금 쪽" style="flex:1;min-width:0"><input id="pgAll" type="number" inputmode="numeric" placeholder="전체 쪽수" value="${b.pages||''}" style="flex:1;min-width:0"><button class="btn acc" type="button" id="pgGo">기록</button></div>
     <div class="row" id="rateRow" hidden><span style="align-self:center;color:var(--mute);font-size:13px;font-weight:700">만족도(10점)</span>${[0.6,0.7,0.8,0.85,0.9,0.95,1].map(r=>`<button class="btn" type="button" data-rate="${r}" style="min-width:44px;padding:0 8px">${Math.round(r*100)/10}</button>`).join('')}<button class="btn" type="button" data-rate="">건너뛰기</button></div>
