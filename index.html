@@ -133,7 +133,8 @@ nav.tabs button[aria-current=page]{color:var(--ink)}nav.tabs button[aria-current
 .yr{display:flex;gap:18px;font-size:14px;color:var(--mute);font-weight:600}.yr b{color:var(--ink);font-size:17px;font-weight:800}
 .wi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}.wi>small{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:13px;font-weight:600;min-height:36px}.wi>small button{background:none;border:0;color:var(--mute);font-weight:700;min-height:36px;padding:0 4px}.wi>p{margin:0;font-size:16px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.wi>p.cl{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}.wmore{background:none;border:0;color:var(--acc);font-weight:700;min-height:40px;padding:0}
 .lk{background:#1d2340;border-radius:12px;padding:12px 14px;margin-top:10px;font-size:14px;line-height:1.55}.lk b{display:block;color:#c3ceff}.lk .row{margin-top:10px}.lk .btn{min-height:42px;background:none;border-color:#4a5278}
-#wr{grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top,0px) 0 0}#wr textarea{width:100%;height:100%;border:0;outline:0;resize:none;background:none;color:var(--ink);font:inherit;font-size:18px;line-height:1.75;padding:6px 20px 20px}#wr textarea::placeholder{color:var(--mute)}#wr .wf{display:flex;justify-content:space-between;padding:8px 20px calc(10px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--mute);font-weight:600}
+#wr{grid-template-rows:auto auto minmax(0,1fr) auto;padding:env(safe-area-inset-top,0px) 0 0}#wr textarea{width:100%;height:100%;border:0;outline:0;resize:none;background:none;color:var(--ink);font:inherit;font-size:18px;line-height:1.75;padding:6px 20px 20px}#wr textarea::placeholder{color:var(--mute)}.wd{display:flex;gap:8px;padding:2px 16px 10px}.wd button,.wd label{min-height:42px;padding:0 15px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-weight:700;font-size:15px;display:inline-flex;align-items:center;position:relative}.wd [aria-pressed=true],.wd label.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.wd input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0}.wd input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0}.wd label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+#wr .wf{display:flex;justify-content:space-between;padding:8px 20px calc(10px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--mute);font-weight:600}
 #wl{grid-template-rows:auto minmax(0,1fr);padding:env(safe-area-inset-top,0px) 0 0}#wl>div:last-child{overflow:auto;padding:4px 16px 40px}
 .lay{position:fixed;inset:0;z-index:7;background:var(--bg);display:grid}.lay[hidden]{display:none}
 #cam{grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
@@ -221,7 +222,7 @@ nav.tabs button[aria-current=page]{color:var(--ink)}nav.tabs button[aria-current
 </div>
 <div class="lay" id="chk" hidden></div>
 <div class="lay" id="wl" hidden><div class="chead"><button class="ic" type="button" id="wlX" aria-label="닫기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>내가 쓴 글</b><button class="btn acc" type="button" data-write>쓰기</button></div><div id="wlB"></div></div>
-<div class="lay" id="wr" hidden><div class="chead"><button class="ic" type="button" id="wrX" aria-label="닫기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="wrT"></b><button class="btn acc" type="button" id="wrGo">남기기</button></div><textarea id="wrA" aria-label="글" placeholder="한 줄도, 긴 글도 좋아요"></textarea><div class="wf"><span id="wrS"></span><span id="wrN"></span></div></div>
+<div class="lay" id="wr" hidden><div class="chead"><button class="ic" type="button" id="wrX" aria-label="닫기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="wrT"></b><button class="btn acc" type="button" id="wrGo">남기기</button></div><div class="wd" role="group" aria-label="언제 일인가요"><button type="button" data-wd="0">오늘</button><button type="button" data-wd="1">어제</button><label id="wdL"><span id="wdT">다른 날</span><input type="date" id="wdI" aria-label="다른 날 고르기"></label></div><textarea id="wrA" aria-label="글" placeholder="한 줄도, 긴 글도 좋아요"></textarea><div class="wf"><span id="wrS"></span><span id="wrN"></span></div></div>
 <div class="sheet" id="sheet" hidden><div id="sheetBody"></div></div>
 <div class="toast" id="toast" hidden></div>
 <script src="zxing-reader.js"></script>
@@ -244,7 +245,7 @@ let PRES = LS.get('pres', []);
 let LIB = LS.get('lib', {at:'', books:[]});
 const byIsbn = () => { const m = new Map(); for (const b of LIB.books) if (b[0]) m.set(b[0], b); return m; };
 let ISBN = byIsbn();
-const VER = 'inbox-v14'; const RFIX = true; let libAt = 0;
+const VER = 'inbox-v15'; const RFIX = true; let libAt = 0;
 async function loadLib(){
   if (!cfg) return false;
   try { const r = await fetch(`${cfg.url}?action=list&key=${encodeURIComponent(cfg.key)}`, { signal: AbortSignal.timeout(30000) }); const j = await r.json(); if (j.ok && j.pages) { PRES = j.pages; LS.set('pres', PRES); } if (j.ok && j.list) { LIB = j.list; LS.set('lib', LIB); ISBN = byIsbn(); libAt = Date.now(); return true; } } catch {}
@@ -423,39 +424,51 @@ function picksHTML(all){
 }
 // ---------- 오늘 쓴 글: 폰에 남기고, 밤 동기화가 일기에 넣은 뒤 책과 이은 것을 돌려준다
 let MINE = LS.get('mine', []); // [{i, at, v, t}]
-const wday = at => { const d = new Date(at), n = new Date(); const k = Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate()) - new Date(d.getFullYear(),d.getMonth(),d.getDate())) / 864e5); return k === 0 ? '오늘' : k === 1 ? '어제' : `${d.getFullYear()===n.getFullYear()?'':d.getFullYear()+'년 '}${d.getMonth()+1}월 ${d.getDate()}일`; };
+const ymd = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const dayAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return ymd(d); };
+const dOf = w => w.d || ymd(new Date(w.at));
+const wday = dk => { const d = new Date(dk + 'T00:00:00'), n = new Date(); const k = Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate()) - new Date(d.getFullYear(),d.getMonth(),d.getDate())) / 864e5); return k === 0 ? '오늘' : k === 1 ? '어제' : `${d.getFullYear()===n.getFullYear()?'':d.getFullYear()+'년 '}${d.getMonth()+1}월 ${d.getDate()}일`; };
 function writes(){
   const m = new Map(MINE.map(w => [w.i, { ...w, l: [] }])), A = LS.get('lkA', {});
   for (const s of LIB.notes || []) { const w = m.get(s.i); m.set(s.i, { ...(w && w.v >= s.v ? w : s), in: 1, l: (s.l || []).map(l => ({ ...l, ok: A[s.i + '|' + l.t] ?? l.ok })).filter(l => l.ok >= 0) }); }
-  return [...m.values()].sort((a,b) => a.at < b.at ? 1 : -1);
+  return [...m.values()].sort((a,b) => (dOf(b) + b.at).localeCompare(dOf(a) + a.at));
 }
 const lkHTML = (w, l) => `<div class="lk">${l.ok ? '이어 둔 책' : '이 책의 이 말과 닿아 있어요'}<b>『${esc(l.b)}』 ${esc(l.t)}</b>${l.ok ? '' : `<div class="row"><button class="btn grow" type="button" data-lk="1" data-w="${esc(w.i)}" data-t="${esc(l.t)}">이어 두기</button><button class="btn grow" type="button" data-lk="0" data-w="${esc(w.i)}" data-t="${esc(l.t)}">아니에요</button></div>`}</div>`;
-const wiHTML = (w, short) => { const long = w.t.length > 220 || w.t.split('\n').length > 6, op = !short && wiHTML.open?.has(w.i); return `<article class="wi"><small>${esc(wday(w.at))}<button type="button" data-wedit="${esc(w.i)}">고치기</button></small><p class="${long && !op ? 'cl' : ''}">${esc(w.t)}</p>${long && !op ? `<button class="wmore" type="button" data-wopen="${esc(w.i)}">더 보기</button>` : ''}${w.l.map(l => lkHTML(w, l)).join('')}</article>`; };
+const wiHTML = (w, short) => { const long = w.t.length > 220 || w.t.split('\n').length > 6, op = !short && wiHTML.open?.has(w.i); return `<article class="wi"><small>${esc(wday(dOf(w)))}<button type="button" data-wedit="${esc(w.i)}">고치기</button></small><p class="${long && !op ? 'cl' : ''}">${esc(w.t)}</p>${long && !op ? `<button class="wmore" type="button" data-wopen="${esc(w.i)}">더 보기</button>` : ''}${w.l.map(l => lkHTML(w, l)).join('')}</article>`; };
 wiHTML.open = new Set();
 function lineOf(){ const P = LIB.lines || []; if (!P.length) return null; const d = new Date(), k = Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), bs = books(); for (let i = 0; i < 20; i++) { const x = P[(k * 7 + i) % P.length], b = bs.find(b => b.id === x[1]); if (b) return Object.assign([...x], { b }); } return null; }
 function renderWL(){ const W = writes(); $('#wlB').innerHTML = W.length ? W.map(w => wiHTML(w)).join('') + '<p class="hello" style="margin-top:14px">쓴 글은 밤에 옵시디언 일기로 옮겨요. 폰에는 최근 글만 남아요.</p>' : '<p class="empty">아직 쓴 글이 없어요</p>'; }
-let wrE = null; // 고치는 글
+let wrE = null, wrD = ''; // 고치는 글, 글의 날짜
+function wrDate(){
+  const d = new Date(wrD + 'T00:00:00'), p = wrD === dayAgo(0) ? 0 : wrD === dayAgo(1) ? 1 : 2;
+  $('#wrT').textContent = `${d.getFullYear() === new Date().getFullYear() ? '' : d.getFullYear() + '년 '}${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`;
+  document.querySelectorAll('[data-wd]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.wd === p)); $('#wdL').classList.toggle('on', p === 2); $('#wdT').textContent = p === 2 ? `${d.getMonth()+1}월 ${d.getDate()}일` : '다른 날'; $('#wdI').max = dayAgo(0); $('#wdI').value = wrD;
+}
+const wrSave = () => { const t = $('#wrA').value; if (wrE) LS.set('draftE', { i: wrE.i, t, d: wrD }); else LS.set('draft', t.trim() ? { t, d: wrD, at: LS.get('draft', null)?.at || new Date().toISOString() } : null); };
+document.querySelector('.wd').addEventListener('click', e => { const b = e.target.closest('[data-wd]'); if (b) { wrD = dayAgo(+b.dataset.wd); wrDate(); wrSave(); $('#wrA').focus(); } });
+$('#wdI').addEventListener('click', e => { try { e.target.showPicker(); } catch {} });
+$('#wdI').addEventListener('change', e => { const v = e.target.value; if (!v) return wrDate(); wrD = v > dayAgo(0) ? dayAgo(0) : v; wrDate(); wrSave(); });
 function openWrite(w){
-  wrE = w || null; const dr = w ? LS.get('draftE', null) : LS.get('draft', null), d = w ? new Date(w.at) : new Date();
-  $('#wrT').textContent = w ? '글 고치기' : `${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`; const a = $('#wrA');
+  wrE = w || null; const dr = w ? LS.get('draftE', null) : LS.get('draft', null), a = $('#wrA'), same = w && dr?.i === w.i;
+  wrD = w ? (same && dr.d) || dOf(w) : dr?.t ? dr.d || ymd(new Date(dr.at)) : ymd(); wrDate();
   a.value = w ? (dr?.i === w.i ? dr.t : w.t) : dr?.t || ''; $('#wrGo').textContent = w ? '고치기' : '남기기'; $('#wr').hidden = false; wrCount(); wrFit(); a.focus(); a.setSelectionRange(a.value.length, a.value.length);
   if (history.state?.lay !== 'wr') history.pushState({ lay: 'wr' }, '');
 }
 const wrCount = () => { const t = $('#wrA').value; $('#wrN').textContent = t.length ? `${t.length.toLocaleString('ko-KR')}자` : ''; $('#wrGo').disabled = !t.trim(); $('#wrS').textContent = t.trim() ? '쓰는 대로 폰에 저장돼요' : ''; };
 const wrFit = () => { const v = window.visualViewport, el = $('#wr'); if (v && !el.hidden) { el.style.height = v.height + 'px'; el.style.top = v.offsetTop + 'px'; el.style.bottom = 'auto'; } };
 window.visualViewport?.addEventListener('resize', wrFit); window.visualViewport?.addEventListener('scroll', wrFit);
-$('#wrA').addEventListener('input', () => { const t = $('#wrA').value; if (wrE) LS.set('draftE', { i: wrE.i, t }); else LS.set('draft', t.trim() ? { t, at: LS.get('draft', null)?.at || new Date().toISOString() } : null); wrCount(); });
+$('#wrA').addEventListener('input', () => { wrSave(); wrCount(); });
 function closeWrite(){ $('#wr').hidden = true; wrE = null; if (!$('#wl').hidden) renderWL(); if (!$('#vHome').hidden) renderHome(); }
 const layBack = () => history.state?.lay ? history.back() : (closeWrite(), $('#wl').hidden = true);
 addEventListener('popstate', () => { if (!$('#wr').hidden) closeWrite(); else if (!$('#wl').hidden) { $('#wl').hidden = true; if (!$('#vHome').hidden) renderHome(); } });
 $('#wrX').addEventListener('click', layBack); $('#wlX').addEventListener('click', layBack);
 $('#wrGo').addEventListener('click', () => {
-  const t = $('#wrA').value.trim(); if (!t) return; const old = wrE, w = old ? { i: old.i, at: old.at, v: (old.v || 1) + 1, t } : { i: 'W' + nid().slice(1), at: new Date().toISOString(), v: 1, t };
-  if (old && old.t === t) { LS.set('draftE', null); toast('바뀐 내용이 없어요'); return layBack(); }
+  const t = $('#wrA').value.trim(); if (!t) return; const old = wrE, w = old ? { i: old.i, at: old.at, d: wrD, v: (old.v || 1) + 1, t } : { i: 'W' + nid().slice(1), at: new Date().toISOString(), d: wrD, v: 1, t };
+  if (old && old.t === t && dOf(old) === wrD) { LS.set('draftE', null); toast('바뀐 내용이 없어요'); return layBack(); }
   MINE = [w, ...MINE.filter(x => x.i !== w.i)].sort((a,b) => a.at < b.at ? 1 : -1).slice(0, 200); LS.set('mine', MINE); LS.set(old ? 'draftE' : 'draft', null); $('#wrA').value = '';
   const cs = [...t], P = []; for (let i = 0; i < cs.length; i += 12000) P.push(cs.slice(i, i + 12000).join(''));
-  Q.push(...P.map((x, i) => ({ id: nid(), at: new Date().toISOString(), kind: '글', memo: JSON.stringify({ w: w.i, v: w.v, i, n: P.length, at: w.at, t: x }) }))); saveQ(); flush.quiet = true; flush();
-  layBack(); toast(old ? '글을 고쳤어요' : '남겼어요');
+  Q.push(...P.map((x, i) => ({ id: nid(), at: new Date().toISOString(), kind: '글', memo: JSON.stringify({ w: w.i, v: w.v, i, n: P.length, at: w.at, d: w.d, t: x }) }))); saveQ(); flush.quiet = true; flush();
+  layBack(); toast(old ? '글을 고쳤어요' : w.d === dayAgo(0) ? '남겼어요' : `${wday(w.d)} 글로 남겼어요`);
 });
 document.addEventListener('click', e => {
   if (e.target.closest('[data-write]')) return openWrite();
@@ -477,7 +490,7 @@ function renderHome(){
     <h2 class="hq">오늘은 무슨 생각을 했나요?</h2>
     <button class="wbox" type="button" data-write><p class="${dr?.t?'on':''}">${dr?.t ? esc(dr.t.slice(0,300)) : '한 줄도, 긴 글도 좋아요'}</p><span>${dr?.t ? '쓰던 글이 있어요' : '아무거나 적어도 돼요'}<b>${dr?.t ? '이어 쓰기' : '쓰기'}</b></span></button>
     ${Q.length ? `<button class="qbanner" type="button" id="qban"><span>보낼 기록 ${Q.length}건이 폰에 있어요</span><span>보기</span></button>` : ''}
-    ${ask ? `<div class="crd"><small>${esc(wday(ask.w.at).replace(/일$/,'일에'))} 쓴 글</small><p class="lq" style="font-size:16px;font-weight:600">${esc(ask.w.t.length>90 ? ask.w.t.slice(0,90)+'…' : ask.w.t)}</p>${lkHTML(ask.w, ask.l)}</div>` : ''}
+    ${ask ? `<div class="crd"><small>${esc(wday(dOf(ask.w)).replace(/일$/,'일에'))} 쓴 글</small><p class="lq" style="font-size:16px;font-weight:600">${esc(ask.w.t.length>90 ? ask.w.t.slice(0,90)+'…' : ask.w.t)}</p>${lkHTML(ask.w, ask.l)}</div>` : ''}
     ${ln ? `<div class="crd"><small>${ln[2]==='내 생각' ? '내가 적어 둔 생각' : '내 노트에서'}</small><p class="lq">${esc(ln[0])}</p><button class="src" type="button" data-book="${esc(ln.b.isbn||ln.b.title)}"><span class="cv" style="background:${colOf(ln.b.title)}">${esc([...ln.b.title][0]||'')}${cvIn(ln.b)}</span><span><b>${esc(ln.b.title)}</b><small>${esc(ln.b.author)}</small></span></button></div>` : ''}
     <div class="duo"><button type="button" data-go="vScan"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>책 찍기<small>있는지 바로 확인</small></button><button type="button" ${sh ? `data-shoot="${esc(bkey(sh))}"` : 'data-go="vScan" data-pg="1"'}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></svg>페이지 찍기<small>${esc(sh ? sh.title : '책을 골라 찍어요')}</small></button></div>
     <div id="pres">${presHTML()}</div>
