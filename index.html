@@ -124,6 +124,17 @@ nav.tabs button[aria-current=page]{color:var(--ink)}nav.tabs button[aria-current
 .now{display:flex;gap:16px;align-items:center;width:100%;padding:16px;border:0;border-radius:18px;background:var(--acc);color:#0b1024;text-align:left;margin-bottom:10px}
 .now .cv{flex:none;width:60px;height:88px;border-radius:7px;display:grid;place-items:center;color:#fff;font-weight:800}
 .now b{display:block;font-size:18px;line-height:1.3}.now small{display:block;font-size:14px;font-weight:600}
+.wbox{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--acc);border-radius:18px;padding:0;margin:0 0 12px;overflow:hidden}.wbox p{margin:0;padding:15px 16px 34px;color:var(--mute);font-size:16px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.wbox p.on{color:var(--ink);padding-bottom:14px}.wbox span{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:11px 16px;font-size:14px;font-weight:700;color:var(--mute)}.wbox span b{color:var(--acc)}
+.hq{font-size:25px;font-weight:800;letter-spacing:-.03em;margin:0 0 12px;line-height:1.3}
+.crd{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}.crd small{display:block;color:var(--mute);font-size:13px;font-weight:600}.crd .lq{margin:6px 0 10px;font-size:17px;font-weight:700;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+.crd button.src{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left;width:100%;min-height:44px}.src .cv{width:30px;height:43px;border-radius:5px;display:grid;place-items:center;font-size:12px;font-weight:800;color:#fff;flex:none}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.duo button{display:grid;justify-items:start;gap:8px;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--card);text-align:left;font-weight:800;font-size:16px;min-width:0}.duo small{display:block;width:100%;color:var(--mute);font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.duo svg{color:var(--acc)}
+.picks.sw{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -16px;padding:0 16px}.picks.sw .pk{flex:0 0 84%;scroll-snap-align:center}
+.yr{display:flex;gap:18px;font-size:14px;color:var(--mute);font-weight:600}.yr b{color:var(--ink);font-size:17px;font-weight:800}
+.wi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}.wi>small{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:13px;font-weight:600;min-height:36px}.wi>small button{background:none;border:0;color:var(--mute);font-weight:700;min-height:36px;padding:0 4px}.wi>p{margin:0;font-size:16px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.wi>p.cl{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}.wmore{background:none;border:0;color:var(--acc);font-weight:700;min-height:40px;padding:0}
+.lk{background:#1d2340;border-radius:12px;padding:12px 14px;margin-top:10px;font-size:14px;line-height:1.55}.lk b{display:block;color:#c3ceff}.lk .row{margin-top:10px}.lk .btn{min-height:42px;background:none;border-color:#4a5278}
+#wr{grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top,0px) 0 0}#wr textarea{width:100%;height:100%;border:0;outline:0;resize:none;background:none;color:var(--ink);font:inherit;font-size:18px;line-height:1.75;padding:6px 20px 20px}#wr textarea::placeholder{color:var(--mute)}#wr .wf{display:flex;justify-content:space-between;padding:8px 20px calc(10px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--mute);font-weight:600}
+#wl{grid-template-rows:auto minmax(0,1fr);padding:env(safe-area-inset-top,0px) 0 0}#wl>div:last-child{overflow:auto;padding:4px 16px 40px}
 .lay{position:fixed;inset:0;z-index:7;background:var(--bg);display:grid}.lay[hidden]{display:none}
 #cam{grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 .chead{display:flex;align-items:center;gap:6px;padding:8px 14px 8px 6px}.chead b{flex:1;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chead span{font-size:14px;font-weight:700}
@@ -209,6 +220,8 @@ nav.tabs button[aria-current=page]{color:var(--ink)}nav.tabs button[aria-current
   <div class="cfoot"><p class="ctip">세로로 들면 한 쪽, 옆으로 돌리면 두 쪽</p><span></span><button class="shot" id="pShot" type="button" aria-label="페이지 찍기"></button><button class="done" id="pDone" type="button">다 찍었어요</button></div>
 </div>
 <div class="lay" id="chk" hidden></div>
+<div class="lay" id="wl" hidden><div class="chead"><button class="ic" type="button" id="wlX" aria-label="닫기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>내가 쓴 글</b><button class="btn acc" type="button" data-write>쓰기</button></div><div id="wlB"></div></div>
+<div class="lay" id="wr" hidden><div class="chead"><button class="ic" type="button" id="wrX" aria-label="닫기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="wrT"></b><button class="btn acc" type="button" id="wrGo">남기기</button></div><textarea id="wrA" aria-label="글" placeholder="한 줄도, 긴 글도 좋아요"></textarea><div class="wf"><span id="wrS"></span><span id="wrN"></span></div></div>
 <div class="sheet" id="sheet" hidden><div id="sheetBody"></div></div>
 <div class="toast" id="toast" hidden></div>
 <script src="zxing-reader.js"></script>
@@ -231,7 +244,7 @@ let PRES = LS.get('pres', []);
 let LIB = LS.get('lib', {at:'', books:[]});
 const byIsbn = () => { const m = new Map(); for (const b of LIB.books) if (b[0]) m.set(b[0], b); return m; };
 let ISBN = byIsbn();
-const VER = 'inbox-v13'; const RFIX = true; let libAt = 0;
+const VER = 'inbox-v14'; const RFIX = true; let libAt = 0;
 async function loadLib(){
   if (!cfg) return false;
   try { const r = await fetch(`${cfg.url}?action=list&key=${encodeURIComponent(cfg.key)}`, { signal: AbortSignal.timeout(30000) }); const j = await r.json(); if (j.ok && j.pages) { PRES = j.pages; LS.set('pres', PRES); } if (j.ok && j.list) { LIB = j.list; LS.set('lib', LIB); ISBN = byIsbn(); libAt = Date.now(); return true; } } catch {}
@@ -251,7 +264,7 @@ async function flush(){
       const j = await r.json(); if (!j.ok) throw new Error(j.error);
       const done = new Set(j.saved); Q = Q.filter(x => !done.has(x.id)); saveQ();
     }
-    toast('시트에 보냈어요');
+    if (!flush.quiet) toast('시트에 보냈어요'); flush.quiet = false;
   } catch { /* 다음에 다시 */ }
   sending = false;
 }
@@ -350,11 +363,12 @@ $('#shot').addEventListener('click', async () => {
 });
 
 // ---------- sheets: queue, search, library
+const qName = x => { if (x.kind === '글') try { return JSON.parse(x.memo).t.slice(0, 40); } catch {} return x.kind === '글연결' ? '책과 이어 두기' : x.title || (x.isbn ? 'ISBN '+x.isbn : '사진'); };
 function openSheet(html){ $('#sheetBody').innerHTML = html; $('#sheet').hidden = false; paused = true; }
 function closeSheet(){ $('#sheet').hidden = true; if ($('#card').hidden) paused = false; if (!$('#vHome').hidden) renderHome(); }
 $('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet' || e.target.closest('[data-close]')) closeSheet(); });
 $('#qBtn').addEventListener('click', () => openSheet(`<h2>보낼 것 ${Q.length}건</h2><p>${navigator.onLine ? '연결되면 바로 구글 시트로 보내요.' : '오프라인이에요. 연결되면 보내요.'}</p>
-  <ul class="list">${Q.map(x => `<li>${x.photo?`<img src="${x.photo}" alt="">`:'<span></span>'}<div><b>${esc(x.title || (x.isbn ? 'ISBN '+x.isbn : '사진'))}</b><small>${esc(x.kind)} · ${esc(new Date(x.at).toLocaleString('ko-KR'))}</small></div><button class="btn" type="button" data-del="${x.id}">빼기</button></li>`).join('') || '<p>모두 보냈어요.</p>'}</ul>
+  <ul class="list">${Q.map(x => `<li>${x.photo?`<img src="${x.photo}" alt="">`:'<span></span>'}<div><b>${esc(qName(x))}</b><small>${esc(x.kind)} · ${esc(new Date(x.at).toLocaleString('ko-KR'))}</small></div><button class="btn" type="button" data-del="${x.id}">빼기</button></li>`).join('') || '<p>모두 보냈어요.</p>'}</ul>
   <div class="row"><button class="btn grow" type="button" data-close>닫기</button><button class="btn acc grow" type="button" id="sendNow">지금 보내기</button></div>`));
 $('#sheetBody').addEventListener('click', e => {
   const d = e.target.closest('[data-del]'); if (d) { Q = Q.filter(x => x.id !== d.dataset.del); saveQ(); d.closest('li').remove(); }
@@ -405,28 +419,76 @@ function picksHTML(all){
   const P = LIB.picks || []; if (!P.length) return '';
   const items = P.map(p => ({p, b: all.find(b => (p.i && b.isbn===p.i) || b.title===p.t)})).filter(x => x.b);
   if (!items.length) return '';
-  return `<div class="sec"><h2>이번 주에 읽을 책</h2><button type="button" disabled>${esc(dot(LIB.picksAt||''))}</button></div><div class="picks">${items.map(({p,b}) => `<button class="pk" type="button" data-book="${esc(b.isbn||b.title)}"><span class="cv" style="background:${colOf(b.title)}">${esc([...b.title][0]||'')}${cvIn(b)}</span><span><b>${esc(b.title)}</b><small>${esc([b.author, b.status==='읽는 중'?'읽는 중':b.status==='멈춤'?'멈춘 책':''].filter(Boolean).join(' · '))}</small><p>${esc(p.why||'')}</p></span></button>`).join('')}</div>`;
+  return `<div class="sec"><h2>이번 주에 읽을 책</h2><button type="button" disabled>${esc(dot(LIB.picksAt||''))}</button></div><div class="picks sw">${items.map(({p,b}) => `<button class="pk" type="button" data-book="${esc(b.isbn||b.title)}"><span class="cv" style="background:${colOf(b.title)}">${esc([...b.title][0]||'')}${cvIn(b)}</span><span><b>${esc(b.title)}</b><small>${esc([b.author, b.status==='읽는 중'?'읽는 중':b.status==='멈춤'?'멈춘 책':''].filter(Boolean).join(' · '))}</small><p>${esc(p.why||'')}</p></span></button>`).join('')}</div>`;
 }
+// ---------- 오늘 쓴 글: 폰에 남기고, 밤 동기화가 일기에 넣은 뒤 책과 이은 것을 돌려준다
+let MINE = LS.get('mine', []); // [{i, at, v, t}]
+const wday = at => { const d = new Date(at), n = new Date(); const k = Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate()) - new Date(d.getFullYear(),d.getMonth(),d.getDate())) / 864e5); return k === 0 ? '오늘' : k === 1 ? '어제' : `${d.getFullYear()===n.getFullYear()?'':d.getFullYear()+'년 '}${d.getMonth()+1}월 ${d.getDate()}일`; };
+function writes(){
+  const m = new Map(MINE.map(w => [w.i, { ...w, l: [] }])), A = LS.get('lkA', {});
+  for (const s of LIB.notes || []) { const w = m.get(s.i); m.set(s.i, { ...(w && w.v >= s.v ? w : s), in: 1, l: (s.l || []).map(l => ({ ...l, ok: A[s.i + '|' + l.t] ?? l.ok })).filter(l => l.ok >= 0) }); }
+  return [...m.values()].sort((a,b) => a.at < b.at ? 1 : -1);
+}
+const lkHTML = (w, l) => `<div class="lk">${l.ok ? '이어 둔 책' : '이 책의 이 말과 닿아 있어요'}<b>『${esc(l.b)}』 ${esc(l.t)}</b>${l.ok ? '' : `<div class="row"><button class="btn grow" type="button" data-lk="1" data-w="${esc(w.i)}" data-t="${esc(l.t)}">이어 두기</button><button class="btn grow" type="button" data-lk="0" data-w="${esc(w.i)}" data-t="${esc(l.t)}">아니에요</button></div>`}</div>`;
+const wiHTML = (w, short) => { const long = w.t.length > 220 || w.t.split('\n').length > 6, op = !short && wiHTML.open?.has(w.i); return `<article class="wi"><small>${esc(wday(w.at))}<button type="button" data-wedit="${esc(w.i)}">고치기</button></small><p class="${long && !op ? 'cl' : ''}">${esc(w.t)}</p>${long && !op ? `<button class="wmore" type="button" data-wopen="${esc(w.i)}">더 보기</button>` : ''}${w.l.map(l => lkHTML(w, l)).join('')}</article>`; };
+wiHTML.open = new Set();
+function lineOf(){ const P = LIB.lines || []; if (!P.length) return null; const d = new Date(), k = Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), bs = books(); for (let i = 0; i < 20; i++) { const x = P[(k * 7 + i) % P.length], b = bs.find(b => b.id === x[1]); if (b) return Object.assign([...x], { b }); } return null; }
+function renderWL(){ const W = writes(); $('#wlB').innerHTML = W.length ? W.map(w => wiHTML(w)).join('') + '<p class="hello" style="margin-top:14px">쓴 글은 밤에 옵시디언 일기로 옮겨요. 폰에는 최근 글만 남아요.</p>' : '<p class="empty">아직 쓴 글이 없어요</p>'; }
+let wrE = null; // 고치는 글
+function openWrite(w){
+  wrE = w || null; const dr = w ? LS.get('draftE', null) : LS.get('draft', null), d = w ? new Date(w.at) : new Date();
+  $('#wrT').textContent = w ? '글 고치기' : `${d.getMonth()+1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`; const a = $('#wrA');
+  a.value = w ? (dr?.i === w.i ? dr.t : w.t) : dr?.t || ''; $('#wrGo').textContent = w ? '고치기' : '남기기'; $('#wr').hidden = false; wrCount(); wrFit(); a.focus(); a.setSelectionRange(a.value.length, a.value.length);
+  if (history.state?.lay !== 'wr') history.pushState({ lay: 'wr' }, '');
+}
+const wrCount = () => { const t = $('#wrA').value; $('#wrN').textContent = t.length ? `${t.length.toLocaleString('ko-KR')}자` : ''; $('#wrGo').disabled = !t.trim(); $('#wrS').textContent = t.trim() ? '쓰는 대로 폰에 저장돼요' : ''; };
+const wrFit = () => { const v = window.visualViewport, el = $('#wr'); if (v && !el.hidden) { el.style.height = v.height + 'px'; el.style.top = v.offsetTop + 'px'; el.style.bottom = 'auto'; } };
+window.visualViewport?.addEventListener('resize', wrFit); window.visualViewport?.addEventListener('scroll', wrFit);
+$('#wrA').addEventListener('input', () => { const t = $('#wrA').value; if (wrE) LS.set('draftE', { i: wrE.i, t }); else LS.set('draft', t.trim() ? { t, at: LS.get('draft', null)?.at || new Date().toISOString() } : null); wrCount(); });
+function closeWrite(){ $('#wr').hidden = true; wrE = null; if (!$('#wl').hidden) renderWL(); if (!$('#vHome').hidden) renderHome(); }
+const layBack = () => history.state?.lay ? history.back() : (closeWrite(), $('#wl').hidden = true);
+addEventListener('popstate', () => { if (!$('#wr').hidden) closeWrite(); else if (!$('#wl').hidden) { $('#wl').hidden = true; if (!$('#vHome').hidden) renderHome(); } });
+$('#wrX').addEventListener('click', layBack); $('#wlX').addEventListener('click', layBack);
+$('#wrGo').addEventListener('click', () => {
+  const t = $('#wrA').value.trim(); if (!t) return; const old = wrE, w = old ? { i: old.i, at: old.at, v: (old.v || 1) + 1, t } : { i: 'W' + nid().slice(1), at: new Date().toISOString(), v: 1, t };
+  if (old && old.t === t) { LS.set('draftE', null); toast('바뀐 내용이 없어요'); return layBack(); }
+  MINE = [w, ...MINE.filter(x => x.i !== w.i)].sort((a,b) => a.at < b.at ? 1 : -1).slice(0, 200); LS.set('mine', MINE); LS.set(old ? 'draftE' : 'draft', null); $('#wrA').value = '';
+  const cs = [...t], P = []; for (let i = 0; i < cs.length; i += 12000) P.push(cs.slice(i, i + 12000).join(''));
+  Q.push(...P.map((x, i) => ({ id: nid(), at: new Date().toISOString(), kind: '글', memo: JSON.stringify({ w: w.i, v: w.v, i, n: P.length, at: w.at, t: x }) }))); saveQ(); flush.quiet = true; flush();
+  layBack(); toast(old ? '글을 고쳤어요' : '남겼어요');
+});
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-write]')) return openWrite();
+  if (e.target.closest('[data-wall]')) { renderWL(); $('#wl').hidden = false; $('#wlB').scrollTop = 0; history.pushState({ lay: 'wl' }, ''); return; }
+  const ed = e.target.closest('[data-wedit]'); if (ed) { const w = writes().find(x => x.i === ed.dataset.wedit); return w && openWrite(w); }
+  const op = e.target.closest('[data-wopen]'); if (op) { wiHTML.open.add(op.dataset.wopen); if ($('#wl').hidden) { $('#wl').hidden = false; history.pushState({ lay: 'wl' }, ''); } return renderWL(); }
+  const lk = e.target.closest('[data-lk]'); if (lk) { const { w, t } = lk.dataset, ok = +lk.dataset.lk; LS.set('lkA', { ...LS.get('lkA', {}), [w + '|' + t]: ok || -1 }); Q.push({ id: nid(), at: new Date().toISOString(), kind: '글연결', memo: JSON.stringify({ w, t, ok }) }); saveQ(); flush.quiet = true; flush(); toast(ok ? '이어 두었어요' : '이 연결은 뺐어요'); if (!$('#wl').hidden) renderWL(); if (!$('#vHome').hidden) renderHome(); }
+});
 function renderHome(){
   const all = books(), own = all.filter(b => b.status !== '위시'), y = String(new Date().getFullYear()), now = new Date();
   const reading = all.filter(b => b.status === '읽는 중'), wish = all.filter(b => b.status === '위시');
   const recent = own.filter(b => b.in).sort((a,b) => a.in < b.in ? 1 : -1).slice(0, 10);
   const stalled = all.filter(b => b.status === '멈춤').length;
-  $('#home').innerHTML = `<p class="hello">${now.getMonth()+1}월 ${now.getDate()}일, 오늘의 서재</p>
-    <h2 class="big">책 <em>${own.length.toLocaleString('ko-KR')}</em>권이<br>기다려요</h2>
-    <div class="kp"><div><b>${reading.length}</b><span>읽는 중</span></div><div><b>${own.filter(b=>b.in.startsWith(y)).length}</b><span>${y} 들임</span></div><div><b>${all.filter(b=>b.done.startsWith(y)).length}</b><span>${y} 완독</span></div><div><b>${wish.length}</b><span>위시</span></div></div>
-    <button class="cta" type="button" data-go="vScan"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg></i><span><b>책 찍기</b><small>바코드를 비추면 서재에 있는지 바로 알려 줘요</small></span></button>
-    ${(()=>{ const b = readingFirst()[0]; return `<button class="cta" type="button" ${b ? `data-shoot="${esc(bkey(b))}"` : 'data-go="vScan" data-pg="1"'} style="background:var(--card);border:1px solid var(--line);color:var(--ink)"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></svg></i><span><b>페이지 찍기</b><small>${esc(b ? b.title : '책을 고르고 페이지를 찍어요')}</small></span></button>`; })()}
-    ${syncHTML()}
+  const wd = '일월화수목금토'[now.getDay()], dr = LS.get('draft', null), W = writes(), ask = W.flatMap(w => w.l.filter(l => !l.ok).map(l => ({ w, l })))[0], ln = lineOf(), sh = readingFirst()[0];
+  const tw = all.filter(b => b.status==='완독' && !b.wrote && b.done && dayN(b.done) <= 180).sort((a,b)=>a.done<b.done?1:-1);
+  const next = [...reading.map(b => [b, progTxt(b) || (b.start ? dot(b.start)+' 시작' : '')]), ...tw.slice(0,3).map(b => [b, dayN(b.done) ? `완독 ${dayN(b.done)}일째` : '오늘 완독'])].slice(0,4);
+  const nIn = own.filter(b=>b.in.startsWith(y)).length, nDone = all.filter(b=>b.done.startsWith(y)).length;
+  $('#home').innerHTML = `<p class="hello">${now.getMonth()+1}월 ${now.getDate()}일 ${wd}요일</p>
+    <h2 class="hq">오늘은 무슨 생각을 했나요?</h2>
+    <button class="wbox" type="button" data-write><p class="${dr?.t?'on':''}">${dr?.t ? esc(dr.t.slice(0,300)) : '한 줄도, 긴 글도 좋아요'}</p><span>${dr?.t ? '쓰던 글이 있어요' : '아무거나 적어도 돼요'}<b>${dr?.t ? '이어 쓰기' : '쓰기'}</b></span></button>
+    ${Q.length ? `<button class="qbanner" type="button" id="qban"><span>보낼 기록 ${Q.length}건이 폰에 있어요</span><span>보기</span></button>` : ''}
+    ${ask ? `<div class="crd"><small>${esc(wday(ask.w.at).replace(/일$/,'일에'))} 쓴 글</small><p class="lq" style="font-size:16px;font-weight:600">${esc(ask.w.t.length>90 ? ask.w.t.slice(0,90)+'…' : ask.w.t)}</p>${lkHTML(ask.w, ask.l)}</div>` : ''}
+    ${ln ? `<div class="crd"><small>${ln[2]==='내 생각' ? '내가 적어 둔 생각' : '내 노트에서'}</small><p class="lq">${esc(ln[0])}</p><button class="src" type="button" data-book="${esc(ln.b.isbn||ln.b.title)}"><span class="cv" style="background:${colOf(ln.b.title)}">${esc([...ln.b.title][0]||'')}${cvIn(ln.b)}</span><span><b>${esc(ln.b.title)}</b><small>${esc(ln.b.author)}</small></span></button></div>` : ''}
+    <div class="duo"><button type="button" data-go="vScan"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>책 찍기<small>있는지 바로 확인</small></button><button type="button" ${sh ? `data-shoot="${esc(bkey(sh))}"` : 'data-go="vScan" data-pg="1"'}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></svg>페이지 찍기<small>${esc(sh ? sh.title : '책을 골라 찍어요')}</small></button></div>
     <div id="pres">${presHTML()}</div>
+    ${W.length ? `<div class="sec"><h2>최근에 쓴 글</h2><button type="button" data-wall>모두 보기</button></div>${W.filter(w=>w!==ask?.w).slice(0,2).map(w => wiHTML(w, 1)).join('')}` : ''}
+    ${next.length ? `<div class="sec"><h2>이어서 해 볼까요</h2>${stalled ? `<button type="button" data-filter="멈춤">멈춘 책 ${stalled}권</button>` : ''}</div><ul class="rows">${next.map(([b,t]) => rowHTML(b, t)).join('')}</ul>` : ''}
     ${picksHTML(all)}
-    ${Q.length ? `<button class="qbanner" type="button" id="qban"><span>보낼 기록 ${Q.length}건이 폰에 있어요</span><span>보기 ›</span></button>` : ''}
     <div class="sec"><h2>최근에 들인 책</h2><button type="button" data-go="vShelf">서재 전체</button></div>
     <div class="tiles">${recent.map(tileHTML).join('') || '<p class="empty">아직 목록이 없어요</p>'}</div>
-    <div class="sec"><h2>읽는 중</h2>${stalled ? `<button type="button" data-filter="멈춤">멈춘 책 ${stalled}권</button>` : ''}</div>
-    <ul class="rows">${reading.map(b => rowHTML(b, progTxt(b) || (b.start ? dot(b.start)+' 시작' : ''))).join('') || '<li class="empty">읽는 중인 책이 없어요</li>'}</ul>
-    ${(()=>{ const tw = all.filter(b => b.status==='완독' && !b.wrote && b.done && dayN(b.done) <= 180).sort((a,b)=>a.done<b.done?1:-1); return tw.length ? `<div class="sec"><h2>글로 남길 책</h2><button type="button" disabled>완독하고 글이 없는 책</button></div><ul class="rows">${tw.slice(0,3).map(b => rowHTML(b, 'D+'+dayN(b.done), dayN(b.done)>=14)).join('')}</ul>` : ''; })()}
     ${wish.length ? `<div class="sec"><h2>읽고 싶은 책</h2><button type="button" data-filter="위시">전체 ${wish.length}권</button></div><ul class="rows">${wish.slice(0,5).map(b => rowHTML(b, '위시')).join('')}</ul>` : ''}
+    <div class="sec"><h2>${y}년 서재</h2></div><div class="crd yr">${[[nDone,'완독'],[nIn,'들임'],[own.length,'모두']].filter(x=>x[0]).map(([n,t])=>`<span><b>${n.toLocaleString('ko-KR')}</b>권 ${t}</span>`).join('')}</div>
+    ${syncHTML()}
     `;
 }
 $('#home').addEventListener('click', e => {
@@ -691,7 +753,7 @@ const refresh = () => refreshing ??= (async () => {
   const put = v => { el.style.visibility = v > -89 ? 'visible' : 'hidden'; el.style.transform = `translate(-50%,${v}px)`; };
   const away = () => { el.classList.add('anim'); el.style.transform = 'translate(-50%,-90px)'; setTimeout(() => { if (!on && !busy) el.style.visibility = 'hidden'; }, 240); };
   document.addEventListener('touchstart', e => {
-    box = null; on = false; if (busy || e.touches.length !== 1 || !$('#sheet').hidden || !$('#cam').hidden || !$('#chk').hidden) return;
+    box = null; on = false; if (busy || e.touches.length !== 1 || !$('#sheet').hidden || !$('#cam').hidden || !$('#chk').hidden || !$('#wr').hidden || !$('#wl').hidden) return;
     const b = e.target.closest('#pick, #vHome, #vShelf'); if (!b || b.scrollTop > 0 || e.target.closest('textarea, select')) return; box = b; y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; d = 0;
   }, { passive: true });
   document.addEventListener('touchmove', e => {
