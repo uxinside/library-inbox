@@ -110,7 +110,7 @@ video{width:100%;height:100%;object-fit:cover;display:block}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-top:8px}
 .chips button{flex:none;min-height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-weight:700;font-size:13px}
 .chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-nav.tabs{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav.tabs button{background:none;border:0;color:var(--mute);font-size:11px;font-weight:700;display:grid;justify-items:center;gap:3px;padding:9px 0 8px}
 nav.tabs button[aria-current=page]{color:var(--ink)}nav.tabs button[aria-current=page] svg{color:var(--acc)}
 .dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:14px}.dl dt{color:var(--mute)}.dl dd{margin:0}
@@ -134,8 +134,9 @@ nav.tabs button[aria-current=page]{color:var(--ink)}nav.tabs button[aria-current
 .wi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}.wi>small{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:13px;font-weight:600;min-height:36px}.wi>small button{background:none;border:0;color:var(--mute);font-weight:700;min-height:36px;padding:0 4px}.wi>p{margin:0;font-size:16px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}.wi>p.cl{display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}.wmore{background:none;border:0;color:var(--acc);font-weight:700;min-height:40px;padding:0}
 .lk{background:#1d2340;border-radius:12px;padding:12px 14px;margin-top:10px;font-size:14px;line-height:1.55}.lk b{display:block;color:#c3ceff}.lk .row{margin-top:10px}.lk .btn{min-height:42px;background:none;border-color:#4a5278}
 #wr{grid-template-rows:auto auto minmax(0,1fr) auto;padding:env(safe-area-inset-top,0px) 0 0}#wr textarea{width:100%;height:100%;border:0;outline:0;resize:none;background:none;color:var(--ink);font:inherit;font-size:18px;line-height:1.75;padding:6px 20px 20px}#wr textarea::placeholder{color:var(--mute)}.wd{display:flex;gap:8px;padding:2px 16px 10px}.wd button,.wd label{min-height:42px;padding:0 15px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-weight:700;font-size:15px;display:inline-flex;align-items:center;position:relative}.wd [aria-pressed=true],.wd label.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.wd input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0}.wd input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0}.wd label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
-#wr .wf{display:flex;justify-content:space-between;padding:8px 20px calc(10px + env(safe-area-inset-bottom,0px));font-size:13px;color:var(--mute);font-weight:600}
-#wl{grid-template-rows:auto minmax(0,1fr);padding:env(safe-area-inset-top,0px) 0 0}#wl>div:last-child{overflow:auto;padding:4px 16px 40px}
+#wr .wf>span{display:grid}#wr .wf b{color:var(--ink);font-size:14px}#wr .wf .btn{min-height:50px;min-width:128px;font-size:17px}#wr .wf .btn:disabled{opacity:.4}
+#wr .wf{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px)) 20px;font-size:13px;color:var(--mute);font-weight:600}
+#wl{grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top,0px) 0 0}#wlB{overflow:auto;padding:4px 16px 24px}.wlf{padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}.wlf .btn{width:100%;min-height:52px;font-size:17px}
 .lay{position:fixed;inset:0;z-index:7;background:var(--bg);display:grid}.lay[hidden]{display:none}
 #cam{grid-template-rows:auto minmax(0,1fr) auto;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 .chead{display:flex;align-items:center;gap:6px;padding:8px 14px 8px 6px}.chead b{flex:1;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chead span{font-size:14px;font-weight:700}
@@ -210,6 +211,7 @@ nav.tabs button[aria-current=page]{color:var(--ink)}nav.tabs button[aria-current
   </div>
   <nav class="tabs" aria-label="화면">
     <button type="button" data-tab="vHome" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9H4z"/></svg>홈</button>
+    <button type="button" data-write><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>쓰기</button>
     <button type="button" data-tab="vScan"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2M8 9v6M11 9v6M14 9v6M17 9v6"/></svg>찍기</button>
     <button type="button" data-tab="vShelf"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4v16M10 4v16M15 5l4 15"/></svg>서재</button>
   </nav>
@@ -221,8 +223,8 @@ nav.tabs button[aria-current=page]{color:var(--ink)}nav.tabs button[aria-current
   <div class="cfoot"><p class="ctip">세로로 들면 한 쪽, 옆으로 돌리면 두 쪽</p><span></span><button class="shot" id="pShot" type="button" aria-label="페이지 찍기"></button><button class="done" id="pDone" type="button">다 찍었어요</button></div>
 </div>
 <div class="lay" id="chk" hidden></div>
-<div class="lay" id="wl" hidden><div class="chead"><button class="ic" type="button" id="wlX" aria-label="닫기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>내가 쓴 글</b><button class="btn acc" type="button" data-write>쓰기</button></div><div id="wlB"></div></div>
-<div class="lay" id="wr" hidden><div class="chead"><button class="ic" type="button" id="wrX" aria-label="닫기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="wrT"></b><button class="btn acc" type="button" id="wrGo">남기기</button></div><div class="wd" role="group" aria-label="언제 일인가요"><button type="button" data-wd="0">오늘</button><button type="button" data-wd="1">어제</button><label id="wdL"><span id="wdT">다른 날</span><input type="date" id="wdI" aria-label="다른 날 고르기"></label></div><textarea id="wrA" aria-label="글" placeholder="한 줄도, 긴 글도 좋아요"></textarea><div class="wf"><span id="wrS"></span><span id="wrN"></span></div></div>
+<div class="lay" id="wl" hidden><div class="chead"><button class="ic" type="button" id="wlX" aria-label="닫기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>내가 쓴 글</b></div><div id="wlB"></div><div class="wlf"><button class="btn acc" type="button" data-write>쓰기</button></div></div>
+<div class="lay" id="wr" hidden><div class="chead"><button class="ic" type="button" id="wrX" aria-label="닫기"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b id="wrT"></b></div><div class="wd" role="group" aria-label="언제 일인가요"><button type="button" data-wd="0">오늘</button><button type="button" data-wd="1">어제</button><label id="wdL"><span id="wdT">다른 날</span><input type="date" id="wdI" aria-label="다른 날 고르기"></label></div><textarea id="wrA" aria-label="글" placeholder="한 줄도, 긴 글도 좋아요"></textarea><div class="wf"><span><b id="wrN"></b><span id="wrS"></span></span><button class="btn acc" type="button" id="wrGo">남기기</button></div></div>
 <div class="sheet" id="sheet" hidden><div id="sheetBody"></div></div>
 <div class="toast" id="toast" hidden></div>
 <script src="zxing-reader.js"></script>
@@ -245,7 +247,7 @@ let PRES = LS.get('pres', []);
 let LIB = LS.get('lib', {at:'', books:[]});
 const byIsbn = () => { const m = new Map(); for (const b of LIB.books) if (b[0]) m.set(b[0], b); return m; };
 let ISBN = byIsbn();
-const VER = 'inbox-v15'; const RFIX = true; let libAt = 0;
+const VER = 'inbox-v16'; const RFIX = true; let libAt = 0;
 async function loadLib(){
   if (!cfg) return false;
   try { const r = await fetch(`${cfg.url}?action=list&key=${encodeURIComponent(cfg.key)}`, { signal: AbortSignal.timeout(30000) }); const j = await r.json(); if (j.ok && j.pages) { PRES = j.pages; LS.set('pres', PRES); } if (j.ok && j.list) { LIB = j.list; LS.set('lib', LIB); ISBN = byIsbn(); libAt = Date.now(); return true; } } catch {}
