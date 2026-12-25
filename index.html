@@ -32,6 +32,8 @@ video{width:100%;height:100%;object-fit:cover;display:block}
 .hint{position:absolute;left:50%;top:14px;transform:translateX(-50%);margin:0;background:rgba(0,0,0,.6);padding:7px 14px;border-radius:12px;font-size:13px;font-weight:700;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 .card{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(23,25,29,.96);border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:10px;backdrop-filter:blur(10px)}
 .card[hidden]{display:none}
+[hidden]{display:none!important}
+.rfix{border:1px solid var(--line);background:none;color:inherit;border-radius:9px;min-height:36px;padding:0 12px;margin-left:8px;font-size:13px;font-weight:700}
 .bk{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center}
 .bk img,.bk .ph{width:52px;height:74px;flex:none;border-radius:7px;object-fit:cover;background:#2a2d34;display:grid;place-items:center;font-weight:800}
 .bk b{display:block;font-size:16px;line-height:1.3}
@@ -229,7 +231,7 @@ let PRES = LS.get('pres', []);
 let LIB = LS.get('lib', {at:'', books:[]});
 const byIsbn = () => { const m = new Map(); for (const b of LIB.books) if (b[0]) m.set(b[0], b); return m; };
 let ISBN = byIsbn();
-const VER = 'inbox-v12'; let libAt = 0;
+const VER = 'inbox-v13'; const RFIX = true; let libAt = 0;
 async function loadLib(){
   if (!cfg) return false;
   try { const r = await fetch(`${cfg.url}?action=list&key=${encodeURIComponent(cfg.key)}`, { signal: AbortSignal.timeout(30000) }); const j = await r.json(); if (j.ok && j.pages) { PRES = j.pages; LS.set('pres', PRES); } if (j.ok && j.list) { LIB = j.list; LS.set('lib', LIB); ISBN = byIsbn(); libAt = Date.now(); return true; } } catch {}
@@ -457,22 +459,25 @@ document.addEventListener('click', e => {
     : (b.status==='읽는 중' || b.status==='멈춤') ? `<button class="btn acc grow" type="button" data-act2="진도">몇 쪽까지 읽었어요</button><button class="btn grow" type="button" data-act2="완독">다 읽었어요</button><button class="btn grow" type="button" data-act2="중단">그만 읽을래요</button>`
     : `<button class="btn acc grow" type="button" data-act2="시작">${b.done ? '다시 읽기 시작' : '읽기 시작'}</button>`;
   openSheet(`<div class="bk">${b.cover?`<img src="${esc(b.cover)}" alt="">`:`<div class="ph" style="background:${colOf(b.title)};color:#fff">${esc([...b.title][0]||'')}</div>`}<div><span class="tag ${b.status==='위시'?'t-wish':'t-yes'}">${esc(b.status)}</span><b>${esc(b.title)}</b><small>${esc(b.author)}</small></div></div>
-    <dl class="dl">${[['출판사',b.pub],['주제',b.genre],['ISBN',b.isbn],['들인 날',dot(b.in)],['시작',dot(b.start)],['진도',progTxt(b)],['장별 정리',b.chN?`${b.chN}장 중 ${b.chD}장`:''],['완독',dot(b.done)],['만족도',b.rate?b.rate+'점 (10점 만점)':'']].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+    <dl class="dl">${[['출판사',b.pub],['주제',b.genre],['ISBN',b.isbn],['들인 날',dot(b.in)],['시작',dot(b.start)],['진도',progTxt(b)],['장별 정리',b.chN?`${b.chN}장 중 ${b.chD}장`:''],['완독',dot(b.done)],['만족도',b.rate?b.rate+'점 (10점 만점)':RFIX&&b.done?'아직 없어요':'']].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}${RFIX&&k==='만족도'?`<button class="rfix" type="button" id="rFix" aria-expanded="false">${b.rate?'고치기':'남기기'}</button>`:''}</dd>`).join('')}</dl>
+    <div class="row" id="rateEdit" hidden>${[0.6,0.7,0.8,0.85,0.9,0.95,1].map(r=>`<button class="btn${Math.round(r*100)/10===b.rate?' acc':''}" type="button" data-rfix="${r}" style="min-width:44px;padding:0 8px">${Math.round(r*100)/10}</button>`).join('')}</div>
     <div class="row">${acts}</div>
     ${b.status==='위시' ? '' : `<div class="row"><button class="btn grow" type="button" data-pshoot="${esc(b.id||b.isbn||b.title)}">페이지 찍기</button></div>`}
     <div class="row" id="progRow" hidden><input id="pgNow" type="number" inputmode="numeric" placeholder="지금 쪽" style="flex:1;min-width:0"><input id="pgAll" type="number" inputmode="numeric" placeholder="전체 쪽수" value="${b.pages||''}" style="flex:1;min-width:0"><button class="btn acc" type="button" id="pgGo">기록</button></div>
-    <div class="row" id="rateRow" hidden><span style="align-self:center;color:var(--mute);font-size:13px;font-weight:700">만족도(10점)</span>${[0.6,0.7,0.8,0.85,0.9,0.95,1].map(r=>`<button class="btn" type="button" data-rate="${r}" style="min-width:44px;padding:0 8px">${Math.round(r*100)/10}</button>`).join('')}<button class="btn" type="button" data-rate="">건너뛰기</button></div>
+    <div class="row" id="rateRow" hidden><span style="align-self:center;color:var(--mute);font-size:13px;font-weight:700">다 읽은 책으로 기록해요. 만족도(10점)</span>${[0.6,0.7,0.8,0.85,0.9,0.95,1].map(r=>`<button class="btn" type="button" data-rate="${r}" style="min-width:44px;padding:0 8px">${Math.round(r*100)/10}</button>`).join('')}<button class="btn" type="button" data-rate="">건너뛰기</button></div>
     <div class="row"><button class="btn grow" type="button" data-close>닫기</button></div>
     <p>오늘 날짜로 기록하고, 다음 동기화 때 작은 도서관 앱에 들어가요.</p>`);
   const today = new Date(Date.now() + 9*3600e3).toISOString().slice(0,10);
   const mark = (kind, extra={}) => {
     enqueue({ kind, isbn:b.isbn, title:b.title, author:b.author, ...extra });
     const row = LIB.books.find(x => (x[0]||x[1]) === (b.isbn||b.title));
-    if (row) { if (kind==='진도') { row[11]=extra.page; if (extra.pages) row[12]=extra.pages; if (row[3]==='멈춤') row[3]='읽는 중'; } if (kind==='구입') { row[3]='소장'; row[4]=today; } if (kind==='시작') { row[3]='읽는 중'; row[7]=today; } if (kind==='완독') { row[3]='완독'; row[8]=today; const m = /만족도 ([\d.]+)/.exec(extra.memo||''); if (m) row[16] = Math.round(m[1]*100)/10; } if (kind==='중단') row[3]='소장'; LS.set('lib', LIB); }
-    toast({진도:'몇 쪽까지 읽었는지 기록했어요', 구입:'산 책으로 기록했어요', 시작:'읽기 시작을 기록했어요', 완독:'완독을 기록했어요', 중단:'그만 읽기를 기록했어요'}[kind]); closeSheet(); if (!$('#vShelf').hidden) renderShelf();
+    if (row) { if (kind==='진도') { row[11]=extra.page; if (extra.pages) row[12]=extra.pages; if (row[3]==='멈춤') row[3]='읽는 중'; } if (kind==='구입') { row[3]='소장'; row[4]=today; } if (kind==='시작') { row[3]='읽는 중'; row[7]=today; } if (kind==='완독') { row[3]='완독'; row[8]=today; const m = /만족도 ([\d.]+)/.exec(extra.memo||''); if (m) row[16] = Math.round(m[1]*100)/10; } if (kind==='중단') row[3]='소장'; if (kind==='만족도') row[16] = Math.round(+/[\d.]+/.exec(extra.memo)[0]*100)/10; LS.set('lib', LIB); }
+    toast({진도:'몇 쪽까지 읽었는지 기록했어요', 구입:'산 책으로 기록했어요', 시작:'읽기 시작을 기록했어요', 완독:'완독을 기록했어요', 중단:'그만 읽기를 기록했어요', 만족도:'만족도를 바꿨어요'}[kind]); closeSheet(); if (!$('#vShelf').hidden) renderShelf();
   };
   $('#sheetBody').querySelector('#pgGo')?.addEventListener('click', () => { const pg = parseInt($('#pgNow').value), tot = parseInt($('#pgAll').value); if (!(pg>0)) { toast('지금 몇 쪽인지 적어 주세요'); return; } mark('진도', { page:pg, pages: tot>0 ? tot : null, memo: tot>0 ? `p.${pg} / 전체 ${tot}쪽` : `p.${pg}` }); });
   $('#sheetBody').querySelectorAll('[data-act2]').forEach(x => x.onclick = () => { if (x.dataset.act2 === '진도') { $('#progRow').hidden = false; $('#pgNow').focus(); return; } if (x.dataset.act2 === '완독') { $('#rateRow').hidden = false; return; } mark(x.dataset.act2, x.dataset.act2==='구입' ? {memo:'위시에서 구입'} : {}); });
+  $('#rFix')?.addEventListener('click', e => { const r = $('#rateEdit'); r.hidden = !r.hidden; e.currentTarget.setAttribute('aria-expanded', !r.hidden); e.currentTarget.textContent = r.hidden ? (b.rate ? '고치기' : '남기기') : '그만두기'; });
+  $('#sheetBody').querySelectorAll('[data-rfix]').forEach(x => x.onclick = () => { if (Math.round(x.dataset.rfix*100)/10 === b.rate) { toast('지금 점수와 같아요'); return; } mark('만족도', { memo:'만족도 ' + x.dataset.rfix }); });
   $('#sheetBody').querySelectorAll('[data-rate]').forEach(x => x.onclick = () => mark('완독', x.dataset.rate ? {memo:'만족도 ' + x.dataset.rate} : {}));
 });
 
