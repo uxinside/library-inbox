@@ -133,6 +133,7 @@ nav.tabs button[aria-current=page]{color:var(--ink)}nav.tabs button[aria-current
 .wbox{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--acc);border-radius:18px;padding:0;margin:0 0 12px;overflow:hidden}.wbox p{margin:0;padding:15px 16px 34px;color:var(--mute);font-size:16px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.wbox p.on{color:var(--ink);padding-bottom:14px}.wbox span{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:11px 16px;font-size:14px;font-weight:700;color:var(--mute)}.wbox span b{color:var(--acc)}
 .qbanner small{display:block;font-weight:600;opacity:.8;font-size:13px;margin-top:2px}.qbanner .btn{flex:none;min-height:44px;background:#fcd98a;color:#241c05;border:0}
 .qt{background:linear-gradient(160deg,#1d2340,#17191f 70%);border:1px solid #2c3563;border-radius:20px;padding:18px 18px 16px;margin:6px 0 22px}.qt>small{color:#b9c6ff;font-weight:700;font-size:13px}.qt blockquote{margin:10px 0 16px;font-size:20px;line-height:1.6;font-weight:700;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere;color:#f2f3f6}.qt .src{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left;width:100%;min-height:44px;color:#f2f3f6}.qt .src small{display:block;color:#a9afbf;font-size:13px;font-weight:600}.qt .src .cv{position:relative;overflow:hidden}.qt .row{margin-top:14px;gap:8px}.qt .btn{min-height:44px;background:#ffffff12;border-color:#ffffff1f;color:#f2f3f6;padding:0 14px}
+.th .src{margin-top:12px}.th .tx{margin:12px 0 14px;color:#c9cede;font-size:16px;line-height:1.6;word-break:keep-all}.tc{display:grid;gap:14px;border-left:2px solid #5b72e8;padding-left:14px}.tm small{color:#b9c6ff;font-size:13px;font-weight:700}.tm p{margin:3px 0 0;font-size:18px;line-height:1.55;font-weight:700;word-break:keep-all;overflow-wrap:anywhere;color:#f2f3f6;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}.th .tq{margin:16px 0 0;font-size:16px;line-height:1.5;color:#f2f3f6;word-break:keep-all}.tf{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#ffffff0d;color:#a9afbf;font-size:13px;font-weight:600}.tf b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:#dfe3ef;font-size:15px;line-height:1.5;margin-top:3px}.tn{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:14px;padding:13px 0 0;border:0;border-top:1px solid #ffffff1a;background:none;text-align:left;color:#f2f3f6;min-height:44px}.tn span{min-width:0}.tn small{display:block;color:#a9afbf;font-size:13px;font-weight:600}.tn b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tn i{flex:none;width:9px;height:9px;border:solid #a9afbf;border-width:2px 2px 0 0;transform:rotate(45deg);margin-right:4px}
 .gd{margin:0 16px 10px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:15px;line-height:1.55;word-break:keep-all}.gd small{display:block;color:var(--mute);font-size:13px;font-weight:600}.gd p{margin:4px 0 8px;font-weight:700;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.gd .row{gap:8px}.gd .btn{min-height:42px;font-size:14px}.gd.on{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;background:#1d2340;border-color:#2c3563}.gd.on p{-webkit-line-clamp:2;margin-bottom:0}.gd.on button{background:none;border:0;color:#c3ceff;font-weight:700;min-height:44px;padding:0 4px;flex:none}.app.kb .gd:not(.on){display:none}.wi .st{color:#fcd98a}
 .hq{font-size:25px;font-weight:800;letter-spacing:-.03em;margin:0 0 12px;line-height:1.3}
 .crd{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}.crd small{display:block;color:var(--mute);font-size:13px;font-weight:600}.crd .lq{margin:6px 0 10px;font-size:17px;font-weight:700;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
@@ -265,7 +266,7 @@ let PRES = LS.get('pres', []);
 let LIB = LS.get('lib', {at:'', books:[]});
 const byIsbn = () => { const m = new Map(); for (const b of LIB.books) if (b[0]) m.set(b[0], b); return m; };
 let ISBN = byIsbn();
-const VER = 'inbox-v20'; const RFIX = true; let libAt = 0;
+const VER = 'inbox-v21'; const RFIX = true; let libAt = 0;
 async function loadLib(){
   if (!cfg) return false;
   try { const r = await fetch(`${cfg.url}?action=list&key=${encodeURIComponent(cfg.key)}`, { signal: AbortSignal.timeout(30000) }); const j = await r.json(); if (j.ok && j.pages) { PRES = j.pages; LS.set('pres', PRES); } if (j.ok && j.list) { LIB = j.list; LS.set('lib', LIB); ISBN = byIsbn(); libAt = Date.now(); return true; } } catch {}
@@ -509,7 +510,7 @@ const dayAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return y
 const dOf = w => w.d || ymd(new Date(w.at));
 const wday = dk => { const d = new Date(dk + 'T00:00:00'), n = new Date(); const k = Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate()) - new Date(d.getFullYear(),d.getMonth(),d.getDate())) / 864e5); return k === 0 ? '오늘' : k === 1 ? '어제' : `${d.getFullYear()===n.getFullYear()?'':d.getFullYear()+'년 '}${d.getMonth()+1}월 ${d.getDate()}일`; };
 function writes(){
-  const m = new Map(MINE.map(w => [w.i, { ...w, l: w.p ? [{ b: w.p.b, t: w.p.t, ok: 1 }] : [] }])), A = LS.get('lkA', {});
+  const m = new Map(MINE.map(w => [w.i, { ...w, l: w.p ? [w.p, ...(w.p.a || [])].map(p => ({ b: p.b, t: p.t, ok: 1 })) : [] }])), A = LS.get('lkA', {});
   for (const s of LIB.notes || []) { const w = m.get(s.i); m.set(s.i, { ...(w && w.v >= s.v ? w : s), in: 1, l: (s.l || []).map(l => ({ ...l, ok: A[s.i + '|' + l.t] ?? l.ok })).filter(l => l.ok >= 0) }); }
   return [...m.values()].sort((a,b) => (dOf(b) + b.at).localeCompare(dOf(a) + a.at));
 }
@@ -529,16 +530,44 @@ $('#wdI').addEventListener('click', e => { try { e.target.showPicker(); } catch 
 $('#wdI').addEventListener('change', e => { const v = e.target.value; if (!v) return wrDate(); wrD = v > dayAgo(0) ? dayAgo(0) : v; wrDate(); wrSave(); });
 let wrP = null, wrGi = 0; // 글감으로 고른 노트 문장 {b, id, t}
 let qI = 0; // 오늘의 인용에서 넘긴 횟수
-function quoteOf(){ const P = LIB.quotes?.length ? LIB.quotes : (LIB.lines || []).filter(x => x[2] === '인용').map(x => { const b = books().find(b => b.id === x[1]); return b && [x[0], b.author, b.title, b.id, '']; }).filter(Boolean); if (!P.length) return null; const d = new Date(), k = Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), x = P[((k + qI) % P.length + P.length) % P.length]; return { t: x[0], by: x[1], b: x[2], id: x[3], p: x[4], bk: books().find(b => b.id === x[3]) }; }
-function quoteHTML(){ const q = quoteOf(); if (!q) return ''; return `<section class="qt" aria-label="오늘의 인용"><small>${qI ? '다른 인용' : '오늘의 인용'}</small><blockquote>${esc(q.t)}</blockquote><div class="qs">${q.bk ? `<button class="src" type="button" data-book="${esc(q.bk.isbn||q.bk.title)}">` : '<div class="src">'}<span class="cv" style="background:${colOf(q.b)}">${esc([...q.b][0]||'')}${q.bk ? cvIn(q.bk) : ''}</span><span><b>${esc(q.by || '『' + q.b + '』')}</b><small>${esc([q.by ? '『' + q.b + '』' : '', q.p].filter(Boolean).join(' '))}</small></span>${q.bk ? '</button>' : '</div>'}</div><div class="row"><button class="btn grow" type="button" data-gline>이 문장으로 쓰기</button><button class="btn" type="button" data-qn>다음</button><button class="btn" type="button" data-qshare>공유</button></div></section>`; }
+function quoteOf(n = 0){ const P = LIB.quotes?.length ? LIB.quotes : (LIB.lines || []).filter(x => x[2] === '인용').map(x => { const b = books().find(b => b.id === x[1]); return b && [x[0], b.author, b.title, b.id, '']; }).filter(Boolean); if (!P.length) return null; const d = new Date(), k = Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5), x = P[((k + n) % P.length + P.length) % P.length]; return { t: x[0], by: x[1], b: x[2], id: x[3], p: x[4], bk: books().find(b => b.id === x[3]) }; }
+function quoteHTML(){ const F = feed(), it = qT || F[((qI % F.length) + F.length) % F.length]; if (!it) return ''; if (it.k) return thHTML(it); const q = quoteOf(it.q); return `<section class="qt" aria-label="오늘의 인용"><small>${it.q ? '다른 인용' : '오늘의 인용'}</small><blockquote>${esc(q.t)}</blockquote><div class="qs">${q.bk ? `<button class="src" type="button" data-book="${esc(q.bk.isbn||q.bk.title)}">` : '<div class="src">'}<span class="cv" style="background:${colOf(q.b)}">${esc([...q.b][0]||'')}${q.bk ? cvIn(q.bk) : ''}</span><span><b>${esc(q.by || '『' + q.b + '』')}</b><small>${esc([q.by ? '『' + q.b + '』' : '', q.p].filter(Boolean).join(' '))}</small></span>${q.bk ? '</button>' : '</div>'}</div><div class="row"><button class="btn grow" type="button" data-gline>이 문장으로 쓰기</button><button class="btn" type="button" data-qn>다음</button><button class="btn" type="button" data-qshare>공유</button></div></section>`; }
 document.addEventListener('click', async e => {
-  if (e.target.closest('[data-qn]')) { qI++; const el = $('#home .qt'); if (el) { el.outerHTML = quoteHTML(); $('#home [data-qn]')?.focus({ preventScroll: true }); } return; }
-  if (e.target.closest('[data-qshare]')) { const q = quoteOf(), t = `${q.t}\n\n${[q.by, '『' + q.b + '』', q.p].filter(Boolean).join(', ')}`; try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); toast('복사했어요'); } } catch (x) { if (x.name !== 'AbortError') toast('공유하지 못했어요'); } }
+  if (e.target.closest('[data-qn]')) { qT ? qT = null : qI++; const el = $('#home .qt'); if (el) { el.outerHTML = quoteHTML(); $('#home [data-qn]')?.focus({ preventScroll: true }); } return; }
+  if (e.target.closest('[data-qshare]')) { const F = feed(), q = quoteOf(F[qI % F.length]?.q || 0), t = `${q.t}\n\n${[q.by, '『' + q.b + '』', q.p].filter(Boolean).join(', ')}`; try { if (navigator.share) await navigator.share({ text: t }); else { await navigator.clipboard.writeText(t); toast('복사했어요'); } } catch (x) { if (x.name !== 'AbortError') toast('공유하지 못했어요'); } }
+});
+// ---------- 이어 가는 생각: 예전 메모와 그 뒤에 쓴 글을 한 줄로 잇고, 3·10·30·90일 뒤에 다시 꺼낸다
+let qT = null; // 이어지는 생각으로 건너간 것 {k, from}
+function threads(){ const bs = books(); return (LIB.threads || []).map(t => { const m = new Map((t.r || []).map(x => [x.i, x])); for (const w of MINE) if ([].concat(w.p?.k || []).includes(t.k)) m.set(w.i, { i: w.i, d: dOf(w), at: w.at, t: w.t }); return { ...t, bk: bs.find(b => b.id === t.id), r: [...m.values()].sort((a, b) => (a.d + (a.at || '')).localeCompare(b.d + (b.at || ''))) }; }).filter(t => t.bk); }
+function feed(){
+  const T = threads(), day = Math.floor(new Date().setHours(0,0,0,0) / 864e5), on = [], due = [], fresh = [];
+  for (const t of T) { const n = t.r.length + (t.at ? 1 : 0); if (!n) { fresh.push(t); continue; } const last = [...t.r.map(x => x.at ? ymd(new Date(x.at)) : x.d), t.at || ''].sort().pop(), over = dayN(last) - [3, 10, 30, 90][Math.min(n - 1, 3)]; if (last === ymd()) on.push(t); else if (over >= 0) due.push([over, t]); }
+  const k = fresh.length ? day % fresh.length : 0, A = [...on, ...due.sort((a, b) => b[0] - a[0]).map(x => x[1]), ...fresh.slice(k), ...fresh.slice(0, k)], nq = LIB.quotes?.length || (LIB.lines || []).filter(x => x[2] === '인용').length, o = [];
+  for (let i = 0; i < Math.max(A.length, nq); i++) { if (A[i]) o.push({ k: A[i].k }); if (i < nq && quoteOf(i)) o.push({ q: i }); }
+  return o;
+}
+function thHTML(it){
+  const T = threads(), t = T.find(x => x.k === it.k); if (!t) return ''; const fr = it.from && T.find(x => x.k === it.from), to = (t.to || []).map(k => T.find(x => x.k === k)).filter(x => x && x.k !== it.from)[0];
+  const me = (h, x) => `<div class="tm"><small>${esc(h)}</small><p>${esc(x)}</p></div>`;
+  return `<section class="qt th" aria-label="이어 가는 생각"><small>${fr ? '이어지는 생각' : '이어 가는 생각'}</small>
+    ${fr ? `<p class="tf">앞의 생각 『${esc(fr.bk.title)}』<b>${esc(fr.m)}</b></p>` : ''}
+    <button class="src" type="button" data-book="${esc(t.bk.isbn||t.bk.title)}"><span class="cv" style="background:${colOf(t.bk.title)}">${esc([...t.bk.title][0])}${cvIn(t.bk)}</span><span><b>『${esc(t.bk.title)}』</b><small>${esc(t.bk.author || '')}</small></span></button>
+    <p class="tx">${esc(t.x)}</p>
+    <div class="tc">${me(t.at ? wday(t.at) : t.y ? t.y + '년의 나' : '예전의 나', t.m)}${t.r.slice(-3).map(x => me(wday(x.d), x.t)).join('')}</div>
+    <p class="tq">${esc(fr ? '두 생각은 어디서 만나나요?' : t.r.length || !t.h ? '지금 다시 보면 어떤가요?' : t.h)}</p>
+    <div class="row"><button class="btn grow" type="button" data-thw="${esc(t.k)}"${fr ? ` data-fr="${esc(fr.k)}"` : ''}>${fr ? '둘을 묶어 쓰기' : '이어서 쓰기'}</button><button class="btn" type="button" data-qn>다음</button></div>
+    ${to ? `<button class="tn" type="button" data-tht="${esc(to.k)}" data-fr="${esc(t.k)}"><span><small>이어지는 생각 보기</small><b>『${esc(to.bk.title)}』 ${esc(to.m)}</b></span><i aria-hidden="true"></i></button>` : ''}</section>`;
+}
+document.addEventListener('click', e => {
+  const j = e.target.closest('[data-tht]'); if (j) { qT = { k: j.dataset.tht, from: j.dataset.fr }; const el = $('#home .qt'); el.outerHTML = quoteHTML(); $('#home .qt').scrollIntoView({ block: 'start' }); $('#home [data-thw]')?.focus({ preventScroll: true }); return; }
+  const b = e.target.closest('[data-thw]'); if (!b) return; const T = threads(), t = T.find(x => x.k === b.dataset.thw), f = T.find(x => x.k === b.dataset.fr); if (!t) return;
+  if (LS.get('draft', null)?.t) toast('쓰던 글에 이 생각을 붙였어요');
+  wrP = { b: t.bk.title, id: t.id, t: t.m, k: f ? [f.k, t.k] : [t.k], ...(f ? { a: [{ b: f.bk.title, id: f.id, t: f.m }] } : {}) }; qT = null; wrShow.keep = 1; openWrite(); wrSave();
 });
 function guide(k = 0){ const P = LIB.lines || [], bs = books(); if (!P.length) return null; const d = new Date(), day = Math.floor(new Date(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); for (let i = 0; i < 30; i++) { const x = P[(day * 7 + k * 11 + i) % P.length], b = bs.find(b => b.id === x[1]); if (b) return { b: b.title, id: b.id, t: x[0] }; } return null; }
 function wrGuide(){
   const g = wrP || (wrE || $('#wrA').value.trim() ? null : guide(wrGi));
-  $('#wrG').innerHTML = !g ? '' : wrP ? `<div class="gd on"><div><small>『${esc(g.b)}』에서</small><p>${esc(g.t)}</p></div><button type="button" data-gx>빼기</button></div>` : `<div class="gd"><small>쓸 말이 안 떠오르면, 내 노트 『${esc(g.b)}』에서</small><p>${esc(g.t)}</p><div class="row"><button class="btn grow" type="button" data-guse>이 문장으로 쓰기</button><button class="btn" type="button" data-gnext>다른 문장</button></div></div>`;
+  $('#wrG').innerHTML = !g ? '' : wrP ? `<div class="gd on"><div>${[...(g.a || []), g].map(x => `<small>『${esc(x.b)}』${g.k ? ' 읽고 쓴 생각' : '에서'}</small><p>${esc(x.t)}</p>`).join('')}</div><button type="button" data-gx>빼기</button></div>` : `<div class="gd"><small>쓸 말이 안 떠오르면, 내 노트 『${esc(g.b)}』에서</small><p>${esc(g.t)}</p><div class="row"><button class="btn grow" type="button" data-guse>이 문장으로 쓰기</button><button class="btn" type="button" data-gnext>다른 문장</button></div></div>`;
 }
 $('#wrG').addEventListener('click', e => { if (e.target.closest('[data-gx]')) wrP = null; else if (e.target.closest('[data-guse]')) { wrP = guide(wrGi); $('#wrA').focus(); } else if (e.target.closest('[data-gnext]')) wrGi++; else return; wrGuide(); wrSave(); });
 let wrM = 'new'; // new 쓰기 · edit 고치기 · list 내가 쓴 글
@@ -552,7 +581,7 @@ function wrShow(m, w){
   $('#wrA').value = e ? (same ? dr.t : e.t) : dr?.t || ''; $('#wrGo').textContent = e ? '고치기' : '남기기'; if (e) $('#wedT').textContent = '글을 고치고 있어요'; wrCount(); wrGuide();
 }
 function openWrite(w){ wrShow(w ? 'edit' : 'new', w); go('vWrite'); const a = $('#wrA'); a.focus(); a.setSelectionRange(a.value.length, a.value.length); }
-document.addEventListener('click', e => { const b = e.target.closest('[data-gline]'); if (!b) return; const q = quoteOf(); if (!q) return; if (LS.get('draft', null)?.t) toast('쓰던 글에 이 문장을 붙였어요'); wrP = { b: q.b, id: q.id, t: q.t }; wrShow.keep = 1; openWrite(); wrSave(); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-gline]'); if (!b) return; const F = feed(), q = quoteOf(F[qI % F.length]?.q || 0); if (!q) return; if (LS.get('draft', null)?.t) toast('쓰던 글에 이 문장을 붙였어요'); wrP = { b: q.b, id: q.id, t: q.t }; wrShow.keep = 1; openWrite(); wrSave(); });
 function openList(){ wrShow('list'); go('vWrite'); $('#wlB').scrollTop = 0; }
 const wrCount = () => { const t = $('#wrA').value; $('#wrN').textContent = t.length ? `${t.length.toLocaleString('ko-KR')}자, 저절로 저장돼요` : ''; $('#wrGo').disabled = !t.trim(); };
 // 자판이 올라오면 보이는 높이에 맞춰 줄이고, 메뉴는 아이콘만 남긴다
@@ -571,7 +600,7 @@ $('#wedX').addEventListener('click', () => { LS.set('draftE', null); wrShow('lis
 $('#wrGo').addEventListener('click', () => {
   const t = $('#wrA').value.trim(); if (!t) return; const old = wrE, w = old ? { i: old.i, at: old.at, d: wrD, ...(old.p ? { p: old.p } : {}), v: (old.v || 1) + 1, t } : { i: 'W' + nid().slice(1), at: new Date().toISOString(), d: wrD, v: 1, t, ...(wrP ? { p: wrP } : {}) };
   if (old && old.t === t && dOf(old) === wrD) { LS.set('draftE', null); toast('바뀐 내용이 없어요'); wrE = null; return wrShow('list'); }
-  MINE = [w, ...MINE.filter(x => x.i !== w.i)].sort((a,b) => a.at < b.at ? 1 : -1).slice(0, 200); LS.set('mine', MINE); LS.set(old ? 'draftE' : 'draft', null); $('#wrA').value = ''; wrP = null;
+  MINE = [w, ...MINE.filter(x => x.i !== w.i)].sort((a,b) => a.at < b.at ? 1 : -1).slice(0, 200); LS.set('mine', MINE); LS.set(old ? 'draftE' : 'draft', null); $('#wrA').value = ''; wrP = null; if (w.p?.k) qI = 0;
   const cs = [...t], P = []; for (let i = 0; i < cs.length; i += 12000) P.push(cs.slice(i, i + 12000).join(''));
   Q.push(...P.map((x, i) => ({ id: nid(), at: new Date().toISOString(), kind: '글', memo: JSON.stringify({ w: w.i, v: w.v, i, n: P.length, at: w.at, d: w.d, ...(w.p && !old ? { p: w.p } : {}), t: x }) }))); saveQ(); flush.quiet = true; flush();
   $('#wrA').blur(); wrE = null; wrShow('list'); $('#wlB').scrollTop = 0; toast(old ? '글을 고쳤어요' : w.d === dayAgo(0) ? '남겼어요' : `${wday(w.d)} 글로 남겼어요`);
