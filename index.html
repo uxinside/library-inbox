@@ -149,6 +149,7 @@ nav.tabs button[aria-current=page]{color:var(--ink)}nav.tabs button[aria-current
 .app.kb header,.app.kb #wseg{display:none}.app.kb{grid-template-rows:minmax(0,1fr) auto;padding-top:env(safe-area-inset-top,0px)}#vWrite>.wed{grid-row:2}.app.kb .wd{padding-top:10px}.app.kb nav.tabs button{padding:10px 0;font-size:0;gap:0}.app.kb nav.tabs{padding-bottom:0}.app.kb #wr .wf{padding-top:7px;padding-bottom:7px}.app.kb #wr .wf .btn{min-height:44px}
 #wr textarea{width:100%;height:100%;border:0;outline:0;resize:none;background:none;color:var(--ink);font:inherit;font-size:18px;line-height:1.75;padding:6px 20px 20px}#wr textarea::placeholder{color:var(--mute)}.wd{display:flex;gap:8px;padding:2px 16px 10px}.wd button,.wd label{min-height:42px;padding:0 15px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-weight:700;font-size:15px;display:inline-flex;align-items:center;position:relative}.wd [aria-pressed=true],.wd label.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.wd input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0}.wd input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0}.wd label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
 #wr .wf>span{display:grid}#wr .wf b{color:var(--ink);font-size:14px}#wr .wf .btn{min-height:50px;min-width:128px;font-size:17px}#wr .wf .btn:disabled{opacity:.4}
+.mic{flex:none;margin-left:auto;width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;position:relative}.mic[aria-pressed=true]{background:#e5484d;border-color:#e5484d;color:#fff}.mic[aria-pressed=true]::after{content:'';position:absolute;inset:-5px;border:2px solid #e5484d;border-radius:50%;animation:mic 1.4s ease-out infinite}@keyframes mic{from{opacity:.9;transform:scale(.92)}to{opacity:0;transform:scale(1.18)}}@media (prefers-reduced-motion:reduce){.mic[aria-pressed=true]::after{animation:none}}.app.kb .mic{width:44px;height:44px}
 #wr .wf{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--line);padding:10px 16px 10px 20px;font-size:13px;color:var(--mute);font-weight:600}
 #wlB{overflow:auto;padding:0 16px 24px}
 .lay{position:fixed;inset:0;z-index:7;background:var(--bg);display:grid}.lay[hidden]{display:none}
@@ -225,7 +226,7 @@ nav.tabs button[aria-current=page]{color:var(--ink)}nav.tabs button[aria-current
     <section class="view" id="vWrite" hidden>
       <div class="seg" id="wseg"><button type="button" data-wm="new" aria-pressed="true">쓰기</button><button type="button" data-wm="list" aria-pressed="false">내가 쓴 글</button></div>
       <div class="wed" id="wed" hidden><b id="wedT"></b><button type="button" id="wedX">그만두기</button></div>
-      <div id="wr"><div class="wd" role="group" aria-label="언제 일인가요"><button type="button" data-wd="0">오늘</button><button type="button" data-wd="1">어제</button><label id="wdL"><span id="wdT">다른 날</span><input type="date" id="wdI" aria-label="다른 날 고르기"></label></div><div id="wrG"></div><textarea id="wrA" aria-label="글" placeholder="한 줄도, 긴 글도 좋아요"></textarea><div class="wf"><span><b id="wrT"></b><span id="wrN"></span></span><button class="btn acc" type="button" id="wrGo">남기기</button></div></div>
+      <div id="wr"><div class="wd" role="group" aria-label="언제 일인가요"><button type="button" data-wd="0">오늘</button><button type="button" data-wd="1">어제</button><label id="wdL"><span id="wdT">다른 날</span><input type="date" id="wdI" aria-label="다른 날 고르기"></label></div><div id="wrG"></div><textarea id="wrA" aria-label="글" placeholder="한 줄도, 긴 글도 좋아요"></textarea><div class="wf"><span><b id="wrT"></b><span id="wrN"></span></span><button class="mic" type="button" id="wrV" aria-label="말로 쓰기" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="btn acc" type="button" id="wrGo">남기기</button></div></div>
       <div id="wlB" hidden></div>
     </section>
     <section class="view" id="vStats" hidden><div class="pad" id="stats"></div></section>
@@ -268,7 +269,7 @@ let PRES = LS.get('pres', []);
 let LIB = LS.get('lib', {at:'', books:[]});
 const byIsbn = () => { const m = new Map(); for (const b of LIB.books) if (b[0]) m.set(b[0], b); return m; };
 let ISBN = byIsbn();
-const VER = 'inbox-v22'; const RFIX = true; let libAt = 0;
+const VER = 'inbox-v23'; const RFIX = true; let libAt = 0;
 async function loadLib(){
   if (!cfg) return false;
   try { const r = await fetch(`${cfg.url}?action=list&key=${encodeURIComponent(cfg.key)}`, { signal: AbortSignal.timeout(30000) }); const j = await r.json(); if (j.ok && j.pages) { PRES = j.pages; LS.set('pres', PRES); } if (j.ok && j.list) { LIB = j.list; LS.set('lib', LIB); ISBN = byIsbn(); libAt = Date.now(); return true; } } catch {}
@@ -437,7 +438,7 @@ let prevTab = 'vHome', skipPop = false;
 function go(tab){
   const from = [...document.querySelectorAll('.view')].find(v => !v.hidden)?.id;
   if (tab === 'vWrite' && from !== 'vWrite') { prevTab = from || 'vHome'; history.pushState({ lay: 'wr' }, ''); }
-  if (tab !== 'vWrite' && from === 'vWrite') { $('#wrA').blur(); if (history.state?.lay === 'wr') { skipPop = true; history.back(); } }
+  if (tab !== 'vWrite' && from === 'vWrite') { vStop(true); $('#wrA').blur(); if (history.state?.lay === 'wr') { skipPop = true; history.back(); } }
   document.querySelectorAll('.view').forEach(v => v.hidden = v.id !== tab);
   document.querySelectorAll('nav.tabs button').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   if (tab === 'vScan') { paused = false; setSeg(segNow); } else { stopCam(); resume(); }
@@ -582,6 +583,7 @@ function wrGuide(){
 $('#wrG').addEventListener('click', e => { if (e.target.closest('[data-gx]')) wrP = null; else if (e.target.closest('[data-guse]')) { wrP = guide(wrGi); $('#wrA').focus(); } else if (e.target.closest('[data-gnext]')) wrGi++; else return; wrGuide(); wrSave(); });
 let wrM = 'new'; // new 쓰기 · edit 고치기 · list 내가 쓴 글
 function wrShow(m, w){
+  vStop(true);
   if (m === 'edit' && w) wrE = w; if (m === 'new') wrE = null; wrM = m; const list = m === 'list';
   $('#wr').hidden = list; $('#wlB').hidden = !list; $('#wseg').hidden = m === 'edit'; $('#wed').hidden = m !== 'edit';
   document.querySelectorAll('[data-wm]').forEach(b => b.setAttribute('aria-pressed', b.dataset.wm === m)); if (list) return renderWL();
@@ -594,6 +596,25 @@ function openWrite(w){ wrShow(w ? 'edit' : 'new', w); go('vWrite'); const a = $(
 document.addEventListener('click', e => { const b = e.target.closest('[data-gline]'); if (!b) return; const F = feed(), q = quoteOf(F[qI % F.length]?.q || 0); if (!q) return; if (LS.get('draft', null)?.t) toast('쓰던 글에 이 문장을 붙였어요'); wrP = { b: q.b, id: q.id, t: q.t }; wrShow.keep = 1; openWrite(); wrSave(); });
 function openList(){ wrShow('list'); go('vWrite'); $('#wlB').scrollTop = 0; }
 const wrCount = () => { const t = $('#wrA').value; $('#wrN').textContent = t.length ? `${t.length.toLocaleString('ko-KR')}자, 저절로 저장돼요` : ''; $('#wrGo').disabled = !t.trim(); };
+// ---------- 말로 쓰기: 한 마디씩 듣고(continuous 는 안드로이드에서 같은 말을 되풀이해서 쓰지 않는다) 멈출 때까지 다시 듣는다
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let vR = null, vOn = false, vQuiet = 0, vPre = '', vPost = '', vNow = '';
+const vPut = t => { const a = $('#wrA'), pre = vPre + (t && vPre && !/\s$/.test(vPre) ? ' ' : '') + t; a.value = pre + (vPost && t && !/^\s/.test(vPost) ? ' ' : '') + vPost; if (!vPost) a.scrollTop = a.scrollHeight; wrSave(); wrCount(); wrGuide(); if (vOn) $('#wrN').textContent = '듣고 있어요'; return pre; };
+const vUI = () => { const b = $('#wrV'); b.setAttribute('aria-pressed', vOn); b.setAttribute('aria-label', vOn ? '그만 말하기' : '말로 쓰기'); if (vOn) $('#wrN').textContent = '듣고 있어요'; else wrCount(); };
+function vStop(now){ if (!vOn && !vR) return; vOn = false; const x = vR; if (now) { vR = null; if (x) { x.onresult = x.onend = x.onerror = null; try { x.abort(); } catch {} } } else try { x?.stop(); } catch {} vUI(); }
+function vListen(){
+  const x = vR = new SR(); x.lang = 'ko-KR'; x.interimResults = true; x.continuous = false; x.maxAlternatives = 1; vNow = '';
+  x.onresult = e => { let o = ''; for (const r of e.results) { const t = r[0].transcript.trim(); if (!t) continue; o = !o || t.startsWith(o) ? t : o + ' ' + t; } if (o) { vNow = o; vQuiet = 0; vPut(o); } };
+  x.onerror = e => { if (e.error === 'no-speech' || e.error === 'aborted') return; vOn = false; toast(e.error === 'not-allowed' ? '마이크를 쓸 수 있게 허용해 주세요' : e.error === 'network' ? '인터넷이 연결되어야 말로 쓸 수 있어요' : e.error === 'audio-capture' ? '마이크를 찾지 못했어요' : '말로 쓰기가 안 돼요. 자판의 마이크를 써 주세요'); };
+  x.onend = () => { if (vNow) { vPre = vPut(vNow); vNow = ''; } else vQuiet++; vR = null; if (vOn && vQuiet < 3) { setTimeout(() => { if (vOn && !vR) vListen(); }, 120); return; } vOn = false; vUI(); };
+  try { x.start(); } catch { vOn = false; vR = null; vUI(); toast('말로 쓰기를 시작하지 못했어요. 다시 눌러 주세요'); }
+}
+$('#wrV').addEventListener('click', () => {
+  if (vOn) return vStop(); if (vR) return; if (!SR) return toast('이 브라우저에서는 안 돼요. 자판의 마이크를 써 주세요');
+  if (!LS.get('vTold', 0)) { LS.set('vTold', 1); toast('말한 소리는 구글이 글자로 바꿔요'); }
+  const a = $('#wrA'), c = a.selectionEnd ?? a.value.length; a.blur(); vPre = a.value.slice(0, c); vPost = a.value.slice(c); vOn = true; vQuiet = 0; vUI(); vListen();
+});
+$('#wrA').addEventListener('focus', () => vStop(true)); document.addEventListener('visibilitychange', () => { if (document.hidden) vStop(true); });
 // 자판이 올라오면 보이는 높이에 맞춰 줄이고, 메뉴는 아이콘만 남긴다
 let baseH = 0, baseW = 0;
 function wrFit(){
@@ -608,6 +629,7 @@ addEventListener('popstate', () => { if (skipPop) { skipPop = false; return; } i
 $('#wseg').addEventListener('click', e => { const b = e.target.closest('[data-wm]'); if (b) { $('#wrA').blur(); wrShow(b.dataset.wm); } });
 $('#wedX').addEventListener('click', () => { LS.set('draftE', null); wrShow('list'); wrE = null; });
 $('#wrGo').addEventListener('click', () => {
+  vStop(true);
   const t = $('#wrA').value.trim(); if (!t) return; const old = wrE, w = old ? { i: old.i, at: old.at, d: wrD, ...(old.p ? { p: old.p } : {}), v: (old.v || 1) + 1, t } : { i: 'W' + nid().slice(1), at: new Date().toISOString(), d: wrD, v: 1, t, ...(wrP ? { p: wrP } : {}) };
   if (old && old.t === t && dOf(old) === wrD) { LS.set('draftE', null); toast('바뀐 내용이 없어요'); wrE = null; return wrShow('list'); }
   MINE = [w, ...MINE.filter(x => x.i !== w.i)].sort((a,b) => a.at < b.at ? 1 : -1).slice(0, 200); LS.set('mine', MINE); LS.set(old ? 'draftE' : 'draft', null); $('#wrA').value = ''; wrP = null; if (w.p?.k) { qI = 0; qO = false; }
