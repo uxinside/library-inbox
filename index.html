@@ -269,7 +269,7 @@ let PRES = LS.get('pres', []);
 let LIB = LS.get('lib', {at:'', books:[]});
 const byIsbn = () => { const m = new Map(); for (const b of LIB.books) if (b[0]) m.set(b[0], b); return m; };
 let ISBN = byIsbn();
-const VER = 'inbox-v23'; const RFIX = true; let libAt = 0;
+const VER = 'inbox-v24'; const RFIX = true; let libAt = 0;
 async function loadLib(){
   if (!cfg) return false;
   try { const r = await fetch(`${cfg.url}?action=list&key=${encodeURIComponent(cfg.key)}`, { signal: AbortSignal.timeout(30000) }); const j = await r.json(); if (j.ok && j.pages) { PRES = j.pages; LS.set('pres', PRES); } if (j.ok && j.list) { LIB = j.list; LS.set('lib', LIB); ISBN = byIsbn(); libAt = Date.now(); return true; } } catch {}
@@ -598,18 +598,19 @@ function openList(){ wrShow('list'); go('vWrite'); $('#wlB').scrollTop = 0; }
 const wrCount = () => { const t = $('#wrA').value; $('#wrN').textContent = t.length ? `${t.length.toLocaleString('ko-KR')}자, 저절로 저장돼요` : ''; $('#wrGo').disabled = !t.trim(); };
 // ---------- 말로 쓰기: 한 마디씩 듣고(continuous 는 안드로이드에서 같은 말을 되풀이해서 쓰지 않는다) 멈출 때까지 다시 듣는다
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let vR = null, vOn = false, vQuiet = 0, vPre = '', vPost = '', vNow = '';
+let vAuto = false, vR = null, vOn = false, vQuiet = 0, vPre = '', vPost = '', vNow = '';
 const vPut = t => { const a = $('#wrA'), pre = vPre + (t && vPre && !/\s$/.test(vPre) ? ' ' : '') + t; a.value = pre + (vPost && t && !/^\s/.test(vPost) ? ' ' : '') + vPost; if (!vPost) a.scrollTop = a.scrollHeight; wrSave(); wrCount(); wrGuide(); if (vOn) $('#wrN').textContent = '듣고 있어요'; return pre; };
 const vUI = () => { const b = $('#wrV'); b.setAttribute('aria-pressed', vOn); b.setAttribute('aria-label', vOn ? '그만 말하기' : '말로 쓰기'); if (vOn) $('#wrN').textContent = '듣고 있어요'; else wrCount(); };
 function vStop(now){ if (!vOn && !vR) return; vOn = false; const x = vR; if (now) { vR = null; if (x) { x.onresult = x.onend = x.onerror = null; try { x.abort(); } catch {} } } else try { x?.stop(); } catch {} vUI(); }
 function vListen(){
   const x = vR = new SR(); x.lang = 'ko-KR'; x.interimResults = true; x.continuous = false; x.maxAlternatives = 1; vNow = '';
   x.onresult = e => { let o = ''; for (const r of e.results) { const t = r[0].transcript.trim(); if (!t) continue; o = !o || t.startsWith(o) ? t : o + ' ' + t; } if (o) { vNow = o; vQuiet = 0; vPut(o); } };
-  x.onerror = e => { if (e.error === 'no-speech' || e.error === 'aborted') return; vOn = false; toast(e.error === 'not-allowed' ? '마이크를 쓸 수 있게 허용해 주세요' : e.error === 'network' ? '인터넷이 연결되어야 말로 쓸 수 있어요' : e.error === 'audio-capture' ? '마이크를 찾지 못했어요' : '말로 쓰기가 안 돼요. 자판의 마이크를 써 주세요'); };
+  x.onerror = e => { if (e.error === 'no-speech' || e.error === 'aborted') return; vOn = false; toast(e.error === 'not-allowed' ? (vAuto ? '마이크를 한 번 눌러 주세요' : '마이크를 쓸 수 있게 허용해 주세요') : e.error === 'network' ? '인터넷이 연결되어야 말로 쓸 수 있어요' : e.error === 'audio-capture' ? '마이크를 찾지 못했어요' : '말로 쓰기가 안 돼요. 자판의 마이크를 써 주세요'); };
   x.onend = () => { if (vNow) { vPre = vPut(vNow); vNow = ''; } else vQuiet++; vR = null; if (vOn && vQuiet < 3) { setTimeout(() => { if (vOn && !vR) vListen(); }, 120); return; } vOn = false; vUI(); };
   try { x.start(); } catch { vOn = false; vR = null; vUI(); toast('말로 쓰기를 시작하지 못했어요. 다시 눌러 주세요'); }
 }
-$('#wrV').addEventListener('click', () => {
+$('#wrV').addEventListener('click', e => {
+  if (e.isTrusted) vAuto = false;
   if (vOn) return vStop(); if (vR) return; if (!SR) return toast('이 브라우저에서는 안 돼요. 자판의 마이크를 써 주세요');
   if (!LS.get('vTold', 0)) { LS.set('vTold', 1); toast('말한 소리는 구글이 글자로 바꿔요'); }
   const a = $('#wrA'), c = a.selectionEnd ?? a.value.length; a.blur(); vPre = a.value.slice(0, c); vPost = a.value.slice(c); vOn = true; vQuiet = 0; vUI(); vListen();
@@ -954,6 +955,9 @@ else {
   saveQ(); renderHome(); loadLib().then(() => { if (!$('#vHome').hidden) renderHome(); }); flush(); sendPages();
   addEventListener('online', () => { flush(); sendPages(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) return; flush(); sendPages(); if (libAt && Date.now() - libAt > 18e5) loadLib().then(ok => ok && redraw()); });
+  // 홈 화면 바로가기로 열었을 때
+  const G = new URLSearchParams(location.search).get('go');
+  if (G) { history.replaceState(null, '', location.pathname); if (G === 'scan') { segNow = 'in'; go('vScan'); } else if (G === 'write' || G === 'voice') { openWrite(); if (G === 'voice') setTimeout(() => { vAuto = true; $('#wrV').click(); }, 350); } }
   if (LS.get('updSay')) { if (LS.get('updSay') === VER) toast('앱을 새 버전으로 바꿨어요'); LS.set('updSay', ''); }
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
