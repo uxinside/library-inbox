@@ -15,10 +15,10 @@
 <style>
 :root{--bg:#0e0f12;--card:#17191d;--line:#2a2d34;--ink:#eceef1;--mute:#8d929b;--acc:#5b7bff;--ok:#6ee7a0;--warn:#fb9a6c;--wish:#d8b4fe}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,-apple-system,system-ui,sans-serif;overscroll-behavior:none}
+html{height:100%;overflow:hidden}body{position:fixed;inset:0;overflow:hidden}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,-apple-system,system-ui,sans-serif;overscroll-behavior:none}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-.app{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh}
+.app{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%}
 .stage{min-height:0}
 header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px}
 header h1{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
@@ -281,7 +281,7 @@ let PRES = LS.get('pres', []);
 let LIB = LS.get('lib', {at:'', books:[]});
 const byIsbn = () => { const m = new Map(); for (const b of LIB.books) if (b[0]) m.set(b[0], b); return m; };
 let ISBN = byIsbn();
-const VER = 'inbox-v25'; const RFIX = true; let libAt = 0;
+const VER = 'inbox-v26'; const RFIX = true; let libAt = 0;
 async function loadLib(){
   if (!cfg) return false;
   try { const r = await fetch(`${cfg.url}?action=list&key=${encodeURIComponent(cfg.key)}`, { signal: AbortSignal.timeout(30000) }); const j = await r.json(); if (j.ok && j.pages) { PRES = j.pages; LS.set('pres', PRES); } if (j.ok && j.list) { LIB = j.list; LS.set('lib', LIB); ISBN = byIsbn(); libAt = Date.now(); return true; } } catch {}
