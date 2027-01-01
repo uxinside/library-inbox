@@ -31,7 +31,7 @@ function doGet(e) {
   if (q.action === 'list') {
     try { cleanPages_(); } catch (err) {}
     const f = file_(sys_(), '서재_목록.json');
-    return out_({ ok: true, list: f ? JSON.parse(f.getBlob().getDataAsString('UTF-8')) : null, pages: pageResults_() });
+    return out_({ ok: true, list: f ? JSON.parse(f.getBlob().getDataAsString('UTF-8')) : null, pages: pageResults_(), pend: pend_() });
   }
   if (q.action === 'pending') return out_({ ok: true, rows: rows_().filter(r => r['상태'] === '대기') });
   return out_({ ok: true, hello: '작은 도서관 입고' });
@@ -56,6 +56,11 @@ function doPost(e) {
     const saved = [];
     for (const it of (body.items || [])) {
       if (!it.id || have.has(it.id)) { saved.push(it.id); continue; }
+      const IN = ['구입', '증정', '위시'];
+      if (it.isbn && IN.indexOf(it.kind) >= 0) { // 같은 책을 두 번 들이면 앞 기록의 빈칸만 채운다
+        const n = sh.getLastRow() - 1, V = n > 0 ? sh.getRange(2, 1, n, HEAD.length).getValues() : [], k = V.findIndex(r => r[10] === '대기' && r[2] === it.kind && String(r[3]).replace(/\D/g, '') === String(it.isbn));
+        if (k >= 0) { [it.title, it.author, it.amount, it.store, it.memo].forEach((v, j) => { if (v && !V[k][4 + j]) sh.getRange(k + 2, 5 + j).setValue(v); }); saved.push(it.id); continue; }
+      }
       let photo = '';
       if (it.photo && /^data:image\//.test(it.photo)) {
         const m = it.photo.match(/^data:(image\/\w+);base64,(.*)$/);
@@ -100,6 +105,11 @@ function sys_() {
 }
 function photos_() { return sub_(sys_(), '입고사진', true); }
 function file_(folder, name) { const it = folder.getFilesByName(name); return it.hasNext() ? it.next() : null; }
+// 아직 밤 정리를 거치지 않은 기록: 폰이 목록 위에 얹어 바로 보여 준다
+function pend_() {
+  return rows_().filter(r => r['상태'] === '대기' && ['글', '글연결', '추천빼기', '확인'].indexOf(r['종류']) < 0 && (r['ISBN'] || r['제목']))
+    .map(r => ({ id: r.id, at: r['시각'], kind: r['종류'], isbn: r['ISBN'].replace(/\D/g, ''), title: r['제목'], author: r['저자'], memo: r['메모'] }));
+}
 function writePending_() {
   const pend = rows_().filter(r => r['상태'] === '대기');
   const txt = JSON.stringify({ at: new Date().toISOString(), rows: pend });
@@ -141,10 +151,12 @@ function book_(isbn, item) {
   const h = r.getContentText('UTF-8'), m = re => plain_((h.match(re) || [])[1]);
   const title = m(/class="Ere_bo_title"[^>]*>([\s\S]*?)<\/span>/), code = m(/property="og:barcode" content="([^"]*)"/) || isbn;
   if (!title || (isbn && code !== isbn)) return null;
-  const b = { isbn: code, item: m(/property="og:url" content="[^"]*ItemId=(\d+)/), title: title, sub: m(/class="Ere_sub1_title"[^>]*>([\s\S]*?)<\/span>/).replace(/^-\s*/, ''), author: m(/property="og:author" content="([^"]*)"/),
+  const b = { isbn: code, item: m(/property="og:url" content="[^"]*ItemId=(\d+)/), title: title, sub: m(/class="Ere_sub1_title"[^>]*>([\s\S]*?)<\/span>/).replace(/^-\s*/, ''), author: ko_(m(/property="og:author" content="([^"]*)"/)),
     pub: m(/PublisherSearch=[^>]*>([\s\S]*?)<\/a>/i), date: m(/itemprop="datePublished" content="([^"]*)"/), price: m(/정가<\/div>\s*<div[^>]*>(?:\s*<del>)?\s*([\d,]+)\s*원/).replace(/,/g, '') || m(/property="og:price" content="(\d+)"/), pages: m(/<li>(\d+)쪽<\/li>/), img: m(/property="og:image" content="([^"]*)"/).replace(/^http:/, 'https:').replace('/cover500/', '/cover200/') };
   cache.put(ck, JSON.stringify(b), 21600); return b;
 }
+// 한글 이름이 있으면 같이 적힌 외국 글자 이름은 뺀다
+function ko_(a) { const p = a.split(/\s*,\s*/), k = p.filter(x => /[가-힣]/.test(x)); return (k.length ? k : p).join(', '); }
 // 검색어 여러 개를 한꺼번에 찾는다
 function find_(qs) {
   const rs = UrlFetchApp.fetchAll(qs.filter(String).map(q => Object.assign({ url: ALADIN + '/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=' + encodeURIComponent(q) }, AOPT))), out = [], seen = {};
