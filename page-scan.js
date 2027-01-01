@@ -71,15 +71,15 @@
     return N ? (R - L) / N : 0;
   }
   // 바로 세워 줄이고 흑백으로 바꾼 사진과, 쪽마다 자른 사진을 만든다
-  function prepare(src, a, max) {
+  function prepare(src, a, max, color) {
     const w0 = src.videoWidth || src.naturalWidth || src.width, h0 = src.videoHeight || src.naturalHeight || src.height;
     const s = Math.min(1, max / Math.max(w0, h0)), w = Math.round(w0 * s), h = Math.round(h0 * s), q = ((a.side ? 3 : 0) + (a.flip ? 2 : 0)) % 4;
     const c = document.createElement('canvas'); c.width = q % 2 ? h : w; c.height = q % 2 ? w : h; const x = c.getContext('2d', { willReadFrequently: true });
     x.imageSmoothingQuality = 'high'; x.translate(c.width / 2, c.height / 2); x.rotate(q * Math.PI / 2); x.drawImage(src, -w / 2, -h / 2, w, h);
-    x.setTransform(1, 0, 0, 1, 0, 0); const im = x.getImageData(0, 0, c.width, c.height), d = im.data;
+    x.setTransform(1, 0, 0, 1, 0, 0); const keep = color && document.createElement('canvas'); if (keep) { keep.width = c.width; keep.height = c.height; keep.getContext('2d').drawImage(c, 0, 0); } const im = x.getImageData(0, 0, c.width, c.height), d = im.data;
     for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; x.putImageData(im, 0, 0);
-    const gx = a.flip ? 1 - a.gx : a.gx, cut = (p, r) => { const k = document.createElement('canvas'), x0 = Math.round(c.width * p); k.width = Math.round(c.width * r) - x0; k.height = c.height; k.getContext('2d').drawImage(c, -x0, 0); return k; };
-    return { whole: c, parts: a.two ? [cut(0, Math.min(1, gx + .006)), cut(Math.max(0, gx - .006), 1)] : [c] };
+    const gx = a.flip ? 1 - a.gx : a.gx, cut = (p, r, c0 = c) => { const k = document.createElement('canvas'), x0 = Math.round(c.width * p); k.width = Math.round(c.width * r) - x0; k.height = c.height; k.getContext('2d').drawImage(c0, -x0, 0); return k; };
+    return { whole: c, tint: keep, color: keep && (a.two ? [cut(0, Math.min(1, gx + .006), keep), cut(Math.max(0, gx - .006), 1, keep)] : [keep]), parts: a.two ? [cut(0, Math.min(1, gx + .006)), cut(Math.max(0, gx - .006), 1)] : [c] };
   }
   root.PageScan = { analyze, prepare };
 })(typeof self !== 'undefined' ? self : this);
