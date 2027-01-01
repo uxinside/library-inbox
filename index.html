@@ -196,6 +196,7 @@ nav.tabs button[aria-current=page]{color:var(--ink)}nav.tabs button[aria-current
 .hc{position:relative;overflow:hidden;background:var(--card);border-radius:22px;padding:18px}.hc.top{background:#22252d}.hc>*{position:relative}.hc>.bg{position:absolute;inset:-50px;filter:blur(42px) brightness(.42) saturate(1.35)}.hc>.bg .cv{width:100%;height:100%;border-radius:0}.hc.top .zm,.hc.top small,.hc.top .hf button{color:#ffffffc9}.ho{display:flex;gap:16px;align-items:center;width:100%;border:0;background:none;padding:0;text-align:left}.ho .cv{width:74px;height:108px}.hc.top .ho .cv{width:88px;height:128px;box-shadow:0 12px 28px #0009}.ho>span:last-child{min-width:0}.ho b{display:block;font-size:19px;line-height:1.35;font-weight:800;letter-spacing:-.025em}.ho small{display:block;margin-top:4px;color:var(--mute);font-size:13px;font-weight:600}.ho .me{margin-top:10px;color:var(--ink)!important}
 .hg{height:5px;border-radius:3px;background:#ffffff2e;margin:18px 0}.hg i{display:block;height:100%;border-radius:3px;background:#fff}.ho+.r2,.ho+.nx1,.ho+.zb{margin-top:18px}.nx1{margin:0 0 14px;font-size:16px;font-weight:700;line-height:1.45}.nx1 small{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:1px}.hf{display:flex;justify-content:center;gap:6px;margin:8px 0 -8px}.hf button{flex:1;border:0;background:none;color:#b4b9c4;font-size:14px;font-weight:700;min-height:44px;padding:0 4px}
 .pi{padding:16px 18px 18px;background:var(--card);position:relative}.pt{display:block;width:100%;border:0;background:none;padding:0;text-align:left}.pt b{display:block;font-size:17px;line-height:1.4;font-weight:800;letter-spacing:-.02em}.pt small{color:var(--mute);font-size:13px;font-weight:600}.pi>p{margin:8px 0 16px;font-size:14px;line-height:1.6;color:#c3c7d0}.pi>p.pu,.pu{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-6px 0 8px;font-size:13px;color:var(--mute);font-weight:600}.pu button{flex:none;border:0;background:none;color:#a9baff;font-weight:700;min-height:40px;padding:0 0 0 10px}.sh [data-pk]{transition:transform .2s,opacity .2s;opacity:.5;transform-origin:bottom}.sh [data-pk][aria-pressed=true]{opacity:1;transform:scale(1.07)}@media (prefers-reduced-motion:reduce){.sh [data-pk]{transition:none}}
+.cvl{max-height:230px;overflow:auto;margin:8px 0 0}.cvl li{display:block;padding:0}.cvl button{display:flex;gap:12px;align-items:center;width:100%;min-height:64px;border:0;background:none;text-align:left;padding:6px 10px}.cvl li+li{margin-top:8px}.cvl img,.cvl button>span:first-child:not(:last-child){width:38px;height:54px;object-fit:cover;border-radius:4px;flex:none}.cvl b,.cvl small{display:block}.cvl button>span:last-child{min-width:0}
 .hc.shf{padding:22px 0 0}.shf .sh{margin:0;padding:0 18px;border-radius:0;box-shadow:none;border-bottom-width:11px}
 .md{margin-top:14px;border-top:1px solid #ffffff24}.md summary{list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:46px;font-size:14px;font-weight:700;cursor:pointer}.md summary::-webkit-details-marker{display:none}.md summary::after{content:'';width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px 0}.md[open] summary::after{transform:rotate(-135deg);margin-bottom:-4px}.md .mt{border-color:#ffffff1f}.md .mt:last-child{border:0}
 .hs .qt{margin:0;border-radius:22px}.hs .qt.lt{background:linear-gradient(160deg,#1d2340,#17191f 80%);padding:14px 6px 14px 18px;margin:0}.hs .qt.lt .nx{margin:0}.hs .qt.lt .lo small{color:#a9afbf}
@@ -286,7 +287,7 @@ let PRES = LS.get('pres', []);
 let LIB = LS.get('lib', {at:'', books:[]});
 const byIsbn = () => { const m = new Map(); for (const b of LIB.books) if (b[0]) m.set(b[0], b); return m; };
 let ISBN = byIsbn();
-const VER = 'inbox-v29'; const RFIX = true; let libAt = 0;
+const VER = 'inbox-v30'; const RFIX = true; let libAt = 0;
 async function loadLib(){
   if (!cfg) return false;
   try { const r = await fetch(`${cfg.url}?action=list&key=${encodeURIComponent(cfg.key)}`, { signal: AbortSignal.timeout(30000) }); const j = await r.json(); if (j.ok && j.pages) { PRES = j.pages; LS.set('pres', PRES); } if (j.ok && j.list) { LIB = j.list; LS.set('lib', LIB); ISBN = byIsbn(); libAt = Date.now(); return true; } } catch {}
@@ -347,14 +348,14 @@ async function startCam(){
     $('#stage').insertAdjacentHTML('beforeend', `<div class="nocam">카메라를 켤 수 없어요.<br>브라우저 설정에서 이 사이트의 카메라를 허용해 주세요.</div>`);
     $('#hint').hidden = true; return;
   }
-  if (camReady) { $('#hint').textContent = '뒷표지 바코드를 틀 안에 비춰요'; camTimer = setInterval(tick, 280); return; }
+  if (camReady) { $('#hint').textContent = '바코드를 비추거나 표지를 찍어요'; camTimer = setInterval(tick, 280); return; }
   camReady = true;
   if ('BarcodeDetector' in window) { try { if ((await BarcodeDetector.getSupportedFormats()).includes('ean_13')) detector = new BarcodeDetector({formats:['ean_13']}); } catch {} }
   if (!detector && window.ZXingWASM) {
     ZXingWASM.prepareZXingModule({ overrides:{ locateFile:(p, pre) => p.endsWith('.wasm') ? 'zxing_reader.wasm' : pre + p } });
     zx = true;
   }
-  $('#hint').textContent = '뒷표지 바코드를 틀 안에 비춰요';
+  $('#hint').textContent = '바코드를 비추거나 표지를 찍어요';
   camTimer = setInterval(tick, 280);
 }
 const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently:true });
@@ -376,12 +377,26 @@ async function tick(){
   busy = false;
 }
 
+// 책 정보: 구글 시트에 붙은 연결 프로그램이 알라딘에서 바로 찾아 준다. 안 되면 구글 도서
+const ask = async (o, ms = 15000) => { if (!cfg || !navigator.onLine) throw new Error('off'); const r = await fetch(cfg.url, { method: 'POST', body: JSON.stringify({ key: cfg.key, ...o }), signal: AbortSignal.timeout(ms) }); const j = await r.json(); if (!j.ok || !('book' in j || 'books' in j)) throw new Error('old'); return j; };
 async function lookup(isbn){
+  try { const b = (await ask({ action: 'book', isbn })).book; if (b) return b; } catch {}
   try {
-    const r = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}`); const j = await r.json(); const v = j.items?.[0]?.volumeInfo;
+    const r = await fetch(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}`, { signal: AbortSignal.timeout(6000) }); const j = await r.json(); const v = j.items?.[0]?.volumeInfo;
     if (v) return { title: v.title + (v.subtitle ? ' - ' + v.subtitle : ''), author: (v.authors||[]).join(', '), img: (v.imageLinks?.thumbnail||'').replace('http:','https:') };
   } catch {}
   return null;
+}
+const ownBy = b => (b.isbn && ISBN.get(b.isbn)) || LIB.books.find(x => { const t = y => norm(y.split(/\s[:\-]\s/)[0]); return t(x[1]) === t(b.title) && (!b.author || !x[2] || norm(b.author).includes(norm(x[2]).slice(0, 4))); });
+// 찾은 책 한 권을 카드로: 누르면 바로 기록된다
+function bookCard(info, isbn, more){
+  const m = mode(), card = $('#card'), own = info && ownBy({ ...info, isbn }), won = Number(info?.price || 0).toLocaleString('ko-KR');
+  card.innerHTML = `<div class="bk">${info?.img?`<img src="${esc(info.img)}" alt="">`:`<div class="ph">?</div>`}<div><span class="tag ${own ? own[3] === '위시' ? 't-wish' : 't-yes' : 't-no'}">${own ? own[3] === '위시' ? '위시에 있어요' : '서재에 있어요' : '서재에 없어요'}</span><b>${esc(info?.title || `ISBN ${isbn}`)}</b><small>${esc(info ? [info.author, info.pub].filter(Boolean).join(' · ') : '지금은 책 정보를 못 찾았어요. 기록하면 밤에 채워요')}</small></div></div>
+    ${m==='확인' ? `<div class="row">${own ? '' : '<button class="btn" type="button" data-act="wish">위시에 담기</button><button class="btn" type="button" data-act="buy">샀어요</button>'}<button class="btn acc grow" type="button" data-act="next">다음 책</button></div>`
+    : `${m==='구입'?`<div class="row"><input id="amt" inputmode="numeric" placeholder="${info?.price ? `정가 ${won}원` : '금액 (선택)'}" aria-label="산 금액"><input id="store" placeholder="곳 (선택)" value="${esc(LS.get('store',''))}"></div>`:''}
+       <div class="row">${own && own[3] !== '위시' ? `<button class="btn" type="button" data-act="rec">그래도 기록</button><button class="btn acc grow" type="button" data-act="next">다음 책</button>` : `<button class="btn" type="button" data-act="next">취소</button><button class="btn acc grow" type="button" data-act="rec">${m==='위시'?'위시에 담기':m==='증정'?'받은 책으로 기록':'산 책으로 기록'}</button>`}</div>`}
+    ${more ? '<button class="btn" type="button" data-act="other" style="width:100%;margin-top:8px;background:none;border-color:transparent">이 책이 아니에요</button>' : ''}`;
+  card.dataset.title = info?.title || ''; card.dataset.author = info?.author || ''; card.dataset.isbn = isbn || '';
 }
 async function onIsbn(isbn){
   paused = true; $('#frame').classList.add('hit'); try { navigator.vibrate?.(60); } catch {}
@@ -393,13 +408,9 @@ async function onIsbn(isbn){
       <div class="row">${m==='확인'?'':`<button class="btn" type="button" data-act="rec">그래도 ${esc(m==='위시'?'위시':m==='증정'?'받은 기록':'산 기록')} 남기기</button>`}<button class="btn acc grow" type="button" data-act="next">다음 책</button></div>`;
   } else {
     card.innerHTML = `<div class="bk"><div class="ph">…</div><div><span class="tag t-no">새 책</span><b>ISBN ${isbn}</b><small>책 정보를 찾는 중…</small></div></div>`;
+    card.dataset.isbn = isbn; card.dataset.title = ''; card.dataset.author = '';
     const info = await lookup(isbn);
-    const t = info?.title || `ISBN ${isbn}`;
-    card.innerHTML = `<div class="bk">${info?.img?`<img src="${esc(info.img)}" alt="">`:`<div class="ph">?</div>`}<div><span class="tag t-no">서재에 없어요</span><b>${esc(t)}</b><small>${esc(info?.author || (info ? '' : '책 정보는 동기화 때 알라딘에서 채워요'))}</small></div></div>
-      ${m==='확인' ? `<div class="row"><button class="btn" type="button" data-act="wish">위시에 담기</button><button class="btn" type="button" data-act="buy">샀어요</button><button class="btn acc grow" type="button" data-act="next">다음 책</button></div>`
-      : `${m==='구입'?`<div class="row"><input id="amt" inputmode="numeric" placeholder="금액 (선택)"><input id="store" placeholder="곳 (선택)" value="${esc(LS.get('store',''))}"></div>`:''}
-         <div class="row"><button class="btn" type="button" data-act="next">취소</button><button class="btn acc grow" type="button" data-act="rec">${m==='위시'?'위시에 담기':m==='증정'?'받은 책으로 기록':'산 책으로 기록'}</button></div>`}`;
-    card.dataset.title = info?.title || ''; card.dataset.author = info?.author || '';
+    if (card.hidden || card.dataset.isbn !== isbn) return; return bookCard(info, isbn);
   }
   card.dataset.isbn = isbn;
 }
@@ -407,6 +418,10 @@ function resume(){ $('#card').hidden = true; $('#frame').classList.remove('hit')
 $('#card').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return; const c = $('#card'); const act = b.dataset.act;
   if (act === 'next') return resume();
+  if (act === 'other') return coverList();
+  if (act === 'pick') return coverPick(+b.dataset.i);
+  if (act === 'send') { enqueue({ kind: mode(), photo: CV.photo, memo: mode() === '확인' ? '있나 확인 요청' : '' }); toast('사진을 보냈어요. 밤에 Claude가 읽어요'); return resume(); }
+  if (act === 'type') { resume(); return $('#findBtn').click(); }
   const kind = act === 'wish' ? '위시' : act === 'buy' ? '구입' : mode();
   const amount = ($('#amt')?.value || '').replace(/\D/g,''), store = $('#store')?.value?.trim() || '';
   if (store) LS.set('store', store);
@@ -414,16 +429,27 @@ $('#card').addEventListener('click', e => {
   toast(kind==='위시' ? '위시에 담았어요' : '기록했어요'); resume();
 });
 
-// ---------- shutter (바코드 없는 표지·책등)
+// ---------- 표지 찍기: 글자를 읽어 책을 찾고, 맞는지만 확인하면 기록된다
+let CV = { photo: '', L: [], n: 0 };
+async function coverPick(i){
+  const b = CV.L[i], n = CV.n, c = $('#card'); if (!b) return; bookCard(b, b.isbn || '', true); if (b.isbn) return;
+  try { const x = (await ask({ action: 'book', item: b.item })).book; if (!x) return; CV.L[i] = { ...b, ...x, img: b.img || x.img }; if (n !== CV.n || c.hidden || c.dataset.title !== b.title) return; c.dataset.isbn = x.isbn; const a = $('#amt'); if (a && x.price) a.placeholder = `정가 ${Number(x.price).toLocaleString('ko-KR')}원`; } catch {}
+}
+function coverList(){
+  $('#card').innerHTML = `<b>이 가운데 있나요?</b><ul class="list cvl">${CV.L.map((b, i) => `<li><button type="button" data-act="pick" data-i="${i}">${b.img ? `<img src="${esc(b.img)}" alt="">` : '<span></span>'}<span><b>${esc(b.title)}</b><small>${esc([b.author, b.pub].filter(Boolean).join(' · '))}</small></span></button></li>`).join('')}</ul><div class="row"><button class="btn" type="button" data-act="next">다시 찍기</button><button class="btn grow" type="button" data-act="type">직접 찾기</button><button class="btn grow" type="button" data-act="send">사진 보내기</button></div>`;
+}
 $('#shot').addEventListener('click', async () => {
   if (!V.videoWidth) return;
   const c = document.createElement('canvas'), sc = Math.min(1, 1600 / Math.max(V.videoWidth, V.videoHeight));
   c.width = Math.round(V.videoWidth*sc); c.height = Math.round(V.videoHeight*sc); c.getContext('2d').drawImage(V, 0, 0, c.width, c.height);
   const photo = c.toDataURL('image/jpeg', .82);
-  const m = mode(); const memo = m === '확인' ? '있나 확인 요청' : '';
-  enqueue({ kind: m === '확인' ? '확인' : m, photo, memo });
   try { navigator.vibrate?.(30); } catch {}
-  toast(m === '확인' ? '사진을 보냈어요. 동기화 때 Claude가 확인해요' : '찍었어요. 동기화 때 Claude가 읽어요');
+  CV = { photo, L: [], n: CV.n + 1 }; const n = CV.n, card = $('#card'); paused = true; card.hidden = false; delete card.dataset.isbn;
+  card.innerHTML = `<div class="bk"><img src="${photo}" alt=""><div><b>표지를 읽고 있어요</b><small>제목과 저자로 책을 찾아요</small></div></div><div class="row"><button class="btn grow" type="button" data-act="next">취소</button></div>`;
+  let why = ''; try { CV.L = (await ask({ action: 'cover', image: photo }, 30000)).books || []; } catch { why = 'off'; }
+  if (n !== CV.n || card.hidden) return;
+  if (!CV.L.length) { card.innerHTML = `<div class="bk"><img src="${photo}" alt=""><div><b>${why ? '지금은 표지를 읽을 수 없어요' : '어떤 책인지 못 찾았어요'}</b><small>${why ? '사진을 보내 두면 밤에 읽어요' : '제목이 크게 나오게 다시 찍어 보세요'}</small></div></div><div class="row"><button class="btn" type="button" data-act="next">다시 찍기</button><button class="btn acc grow" type="button" data-act="send">사진으로 남기기</button></div>`; return; }
+  coverPick(0);
 });
 
 // ---------- sheets: queue, search, library
@@ -441,12 +467,15 @@ function searchHTML(q){
   const n = norm(q); if (n.length < 2) return '<p>두 글자 이상 적어 주세요.</p>';
   const hits = LIB.books.filter(b => norm(b[1]).includes(n) || norm(b[2]).includes(n)).slice(0, 30);
   return hits.length ? `<ul class="list">${hits.map(b => `<li><span></span><div><b>${esc(b[1])}</b><small>${esc([b[2], b[3]].filter(Boolean).join(' · '))}</small></div><span class="tag ${b[3]==='위시'?'t-wish':'t-yes'}">${b[3]==='위시'?'위시':'있어요'}</span></li>`).join('')}</ul>`
-    : `<p>"${esc(q)}"은(는) 서재에 없어요.</p><div class="row"><button class="btn grow" type="button" data-addq="위시">위시에 담기</button><button class="btn grow" type="button" data-addq="구입">샀어요</button></div>`;
+    : `<p>"${esc(q)}"은(는) 서재에 없어요.</p><div class="row"><button class="btn acc grow" type="button" data-alf>알라딘에서 찾기</button></div><div class="row"><button class="btn grow" type="button" data-addq="위시">위시에 담기</button><button class="btn grow" type="button" data-addq="구입">샀어요</button></div>`;
 }
 $('#findBtn').addEventListener('click', () => {
   openSheet(`<h2>제목으로 찾기</h2><p>서재 목록 ${LIB.books.length}권에서 찾아요${LIB.at ? ` (${esc(LIB.at)} 기준)` : ''}.</p><div class="row"><input id="fq" placeholder="제목이나 저자" autocomplete="off"></div><div id="fres"></div><button class="btn" type="button" data-close>닫기</button>`);
   const i = $('#fq'); i.focus(); i.addEventListener('input', () => $('#fres').innerHTML = searchHTML(i.value));
-  $('#fres').addEventListener('click', e => { const b = e.target.closest('[data-addq]'); if (!b) return; enqueue({ kind: b.dataset.addq, title: i.value.trim(), memo:'제목으로 기록' }); toast(b.dataset.addq==='위시'?'위시에 담았어요':'기록했어요'); closeSheet(); });
+  $('#fres').addEventListener('click', async e => {
+    if (e.target.closest('[data-alf]')) { const q = i.value.trim(); $('#fres').innerHTML = '<p>알라딘에서 찾고 있어요…</p>'; try { const L = (await ask({ action: 'find', q })).books; if (!$('#fres') || i.value.trim() !== q) return; CV = { photo: '', L, n: CV.n + 1 }; $('#fres').innerHTML = L.length ? `<ul class="list cvl">${L.map((b, k) => `<li><button type="button" data-alp="${k}">${b.img ? `<img src="${esc(b.img)}" alt="">` : '<span></span>'}<span><b>${esc(b.title)}</b><small>${esc([b.author, b.pub, b.date].filter(Boolean).join(' · '))}</small></span></button></li>`).join('')}</ul>` : '<p>알라딘에도 없어요.</p>'; } catch { if ($('#fres')) $('#fres').innerHTML = '<p>지금은 찾을 수 없어요. 잠시 뒤 다시 해 주세요.</p>'; } return; }
+    const ap = e.target.closest('[data-alp]'); if (ap) { closeSheet(); paused = true; $('#card').hidden = false; return coverPick(+ap.dataset.alp); }
+    const b = e.target.closest('[data-addq]'); if (!b) return; enqueue({ kind: b.dataset.addq, title: i.value.trim(), memo:'제목으로 기록' }); toast(b.dataset.addq==='위시'?'위시에 담았어요':'기록했어요'); closeSheet(); });
 });
 $('#libBtn').addEventListener('click', async () => { toast(await loadLib() ? `서재 목록 ${LIB.books.length}권 (${LIB.at} 기준)` : '연결이 안 돼요. 잠시 뒤 다시 해 주세요'); });
 

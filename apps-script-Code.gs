@@ -41,6 +41,9 @@ function doPost(e) {
   let body = {};
   try { body = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'json' }); }
   if (!ok_(body.key)) return out_({ ok: false, error: 'key' });
+  if (body.action === 'book') { try { return out_({ ok: true, book: book_(body.isbn, body.item) }); } catch (err) { return out_({ ok: false, error: String(err) }); } }
+  if (body.action === 'find') { try { return out_({ ok: true, books: find_([String(body.q || '').slice(0, 80)]).slice(0, 12) }); } catch (err) { return out_({ ok: false, error: String(err) }); } }
+  if (body.action === 'cover') { try { return out_({ ok: true, books: cover_(ocr_(body.image)) }); } catch (err) { return out_({ ok: false, error: String(err) }); } }
   if (body.action === 'ocr') { try { return out_({ ok: true, text: ocr_(body.image) }); } catch (err) { return out_({ ok: false, error: String(err) }); } }
   if (body.action === 'keep') { setKeep_(String(body.id || ''), !!body.keep); return out_({ ok: true }); }
   if (body.action === 'answer') { setAnswer_(String(body.id || ''), String(body.text || '').slice(0, 4000)); return out_({ ok: true }); }
@@ -125,6 +128,44 @@ function img_(data, name) {
   return Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], name);
 }
 // 구글 드라이브의 글자 인식: 임시 문서로 바꿔 글만 받고 임시 문서는 지운다
+// ---------- 책 정보: 알라딘에서 바로 찾는다
+const ALADIN = 'https://www.aladin.co.kr';
+const AOPT = { muteHttpExceptions: true, headers: { 'User-Agent': 'Mozilla/5.0' } };
+function plain_(h) { return String(h || '').replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(); }
+// ISBN 이나 알라딘 상품 번호로 한 권. 못 찾으면 null
+function book_(isbn, item) {
+  isbn = String(isbn || '').replace(/\D/g, ''); item = String(item || '').replace(/\D/g, '');
+  if (!/^97[89]\d{10}$/.test(isbn) && !item) return null;
+  const cache = CacheService.getScriptCache(), ck = 'b' + (item || isbn), hit = cache.get(ck); if (hit) return JSON.parse(hit);
+  const r = UrlFetchApp.fetch(ALADIN + '/shop/wproduct.aspx?' + (item ? 'ItemId=' + item : 'ISBN=' + isbn), AOPT); if (r.getResponseCode() !== 200) throw new Error('aladin ' + r.getResponseCode());
+  const h = r.getContentText('UTF-8'), m = re => plain_((h.match(re) || [])[1]);
+  const title = m(/class="Ere_bo_title"[^>]*>([\s\S]*?)<\/span>/), code = m(/property="og:barcode" content="([^"]*)"/) || isbn;
+  if (!title || (isbn && code !== isbn)) return null;
+  const b = { isbn: code, item: m(/property="og:url" content="[^"]*ItemId=(\d+)/), title: title, sub: m(/class="Ere_sub1_title"[^>]*>([\s\S]*?)<\/span>/).replace(/^-\s*/, ''), author: m(/property="og:author" content="([^"]*)"/),
+    pub: m(/PublisherSearch=[^>]*>([\s\S]*?)<\/a>/i), date: m(/itemprop="datePublished" content="([^"]*)"/), price: m(/정가<\/div>\s*<div[^>]*>(?:\s*<del>)?\s*([\d,]+)\s*원/).replace(/,/g, '') || m(/property="og:price" content="(\d+)"/), pages: m(/<li>(\d+)쪽<\/li>/), img: m(/property="og:image" content="([^"]*)"/).replace(/^http:/, 'https:').replace('/cover500/', '/cover200/') };
+  cache.put(ck, JSON.stringify(b), 21600); return b;
+}
+// 검색어 여러 개를 한꺼번에 찾는다
+function find_(qs) {
+  const rs = UrlFetchApp.fetchAll(qs.filter(String).map(q => Object.assign({ url: ALADIN + '/search/wsearchresult.aspx?SearchTarget=Book&SearchWord=' + encodeURIComponent(q) }, AOPT))), out = [], seen = {};
+  rs.forEach(r => { if (r.getResponseCode() !== 200) return;
+    r.getContentText('UTF-8').split('class="ss_book_box"').slice(1, 9).forEach(x => {
+      const item = (x.match(/itemId="(\d+)"/) || [])[1], a = x.match(/class="bo3"[^>]*>([\s\S]*?)<\/a>/); if (!item || !a || seen[item]) return; seen[item] = 1;
+      const li = (x.slice(a.index).match(/<li>([\s\S]*?)<\/li>/) || [])[1] || '', p = li.split('|').map(plain_);
+      out.push({ item: item, title: plain_(a[1]), author: p[0].replace(/\s*\([^)]*\)/g, ''), pub: p.length > 2 ? p[p.length - 2] : '', date: p[p.length - 1] || '', img: (x.match(/src="(https?:)?(\/\/image\.aladin\.co\.kr\/product\/[^"]+)"/) || [])[2] ? 'https:' + x.match(/src="(?:https?:)?(\/\/image\.aladin\.co\.kr\/product\/[^"]+)"/)[1] : '' });
+    }); });
+  return out;
+}
+// 표지에서 읽은 글자로 책을 짐작한다: 줄을 검색어로 쓰고, 제목·저자·출판사가 표지 글자에 실제로 있는 책만 남긴다
+function cover_(text) {
+  const nz = t => String(t).toLowerCase().replace(/[^0-9a-z가-힣]/g, ''), L = String(text).split(/\n/).map(l => l.replace(/[^0-9A-Za-z가-힣 ]/g, ' ').replace(/\s+/g, ' ').trim()).filter(l => nz(l).length >= 2 && l.length <= 40).slice(0, 14), N = nz(L.join(''));
+  if (!L.length) return [];
+  const qs = []; const add = q => { if (q && nz(q).length >= 2 && qs.indexOf(q) < 0 && qs.length < 10) qs.push(q); };
+  add(L.slice(0, 2).join(' ')); L.slice(0, 5).forEach(add); add(L.slice(1, 3).join(' ')); add(L.slice(0, 3).join(' ')); add(L.slice(2, 4).join(' ')); L.slice(5, 8).forEach(add);
+  const score = b => { const t = nz(b.title.replace(/^\[[^\]]*\]\s*/, '').split(/\s[:\-]\s/)[0]), n = t.length; if (!n) return 0; let s; if (N.indexOf(t) >= 0) s = n < 3 ? 1.5 : 3 + Math.min(n, 12) / 6; else { let c = 0; for (let i = 0; i < n - 1; i++) if (N.indexOf(t.substr(i, 2)) >= 0) c++; s = n > 2 ? c / (n - 1) * 2.6 : 0; }
+    if (b.author.split(',').some(a => { a = nz(a.replace(/\b[A-Z]\.\s*/g, '')); return a.length > 1 && N.indexOf(a) >= 0; })) s += 2; if (b.pub && nz(b.pub).length > 1 && N.indexOf(nz(b.pub)) >= 0) s += .7; return /^\[세트\]/.test(b.title) ? s - 2 : s; };
+  return find_(qs).map((b, i) => ({ b: b, s: score(b) - i * .002 })).filter(x => x.s >= 2.9).sort((x, y) => y.s - x.s).slice(0, 5).map(x => x.b);
+}
 function ocr_(data) { return ocrBlob_(img_(data, 'ocr.jpg')); }
 function ocrBlob_(blob) {
   const f = Drive.Files.create({ name: '작은도서관_글자인식_임시', mimeType: 'application/vnd.google-apps.document' }, blob, { ocrLanguage: 'ko', fields: 'id' });
