@@ -290,7 +290,7 @@ let PRES = LS.get('pres', []);
 let LIB0 = LS.get('lib', {at:'', books:[]}), PEND = LS.get('pend', []), LIB = LIB0;
 const byIsbn = () => { const m = new Map(); for (const b of LIB.books) if (b[0]) m.set(b[0], b); return m; };
 let ISBN = byIsbn();
-const VER = 'inbox-v33'; const RFIX = true; let libAt = 0;
+const VER = 'inbox-v34'; const RFIX = true; let libAt = 0;
 async function loadLib(){
   if (!cfg) return false;
   try { const r = await fetch(`${cfg.url}?action=list&key=${encodeURIComponent(cfg.key)}&t=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(30000) }); const j = await r.json(); if (j.ok && j.pages) { PRES = j.pages; LS.set('pres', PRES); } if (j.ok && j.list) { LIB0 = j.list; LS.set('lib', LIB0); if (j.pend) { PEND = j.pend; LS.set('pend', PEND); } applyLib(); libAt = Date.now(); fillInfo(); return true; } } catch {}
@@ -943,14 +943,14 @@ async function makeShot(src, force){
   if (a.flipSure && !force) { lastFlip = a.flip; }
   if (!force) { try { const q = PageScan.prepare(src, a, a.two ? 1300 : 760, true).color, u = (await Promise.all(q.map((c, i) => markJob('up', c, sideOf(a.two, i))))).reduce((t, r) => t + (r.up || 0), 0); if (u < -1.5) a.flip = !a.flip; if (Math.abs(u) > 1.5) lastFlip = a.flip; } catch {} }
   const p = PageScan.prepare(src, a, a.two ? 2600 : 1500, true);
-  return { photo: smaller(p.tint, a.two ? 2200 : 1400).toDataURL('image/jpeg', .74), parts: p.color.map(c => c.toDataURL('image/jpeg', .84)), two: a.two, warn: !a.ok ? '글줄을 못 찾았어요' : a.sharp < 45 ? '흔들린 것 같아요' : '' };
+  return { photo: smaller(p.tint, a.two ? 2200 : 1400).toDataURL('image/jpeg', .8), parts: p.color.map(c => c.toDataURL('image/jpeg', .84)), cvs: p.color, two: a.two, warn: !a.ok ? '글줄을 못 찾았어요' : a.sharp < 45 ? '흔들린 것 같아요' : '' };
 }
 $('#pShot').addEventListener('click', async () => {
   if (pBusy || !PV.videoWidth) return; pBusy = true; $('#pShot').disabled = true; $('#pHint').textContent = '잠시만요…';
   try {
     const m = await makeShot(await grab());
     const s = { id: nid(), at: new Date().toISOString(), book: PB, photo: m.photo, parts: m.parts, two: m.two, warn: m.warn, state: 'draft', ocr: 'wait', pages: m.parts.map(() => ({ n: null, lines: [] })) };
-    await shotPut(s); try { navigator.vibrate?.(40); } catch {}
+    RAW.set(s.id, m.cvs); await shotPut(s); try { navigator.vibrate?.(40); } catch {}
     await camCount(); readShot(s.id);
     if (LS.get('pgEach', true)) openOne(s.id); else toast(m.warn ? m.warn + '. 한번 확인해 주세요' : m.two ? '두 쪽을 찍었어요' : '한 쪽을 찍었어요');
   } catch { toast('사진을 저장하지 못했어요. 다시 찍어 주세요'); }
@@ -996,8 +996,9 @@ function fromMarks(m, txt){ // 번호로 나눈 글을 글줄에 맞춰 놓고, 
   const lines = P.flatMap(L => { const r = run(L), full = r.map(x => x[0]).join(''), on = []; r.forEach(x => { for (let i = 0; i < x[0].length; i++) on.push(x[1]); }); let at = 0; return full.split(/(?<=[.?!…]["'”’」』)\]]*)\s+(?=\S)/).map(t => { const i = full.indexOf(t, at); at = i + t.length; return { t: t.trim(), m: on.slice(i, at).some(Boolean) }; }); }).filter(x => x.t && !(no && x.t === String(no)));
   return { n: no, lines, marks };
 }
-async function readPart(src, side){
-  const im = new Image(); im.src = src; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0);
+const RAW = new Map(); // 압축하기 전 사진. 압축하면 가는 펜 선의 색이 흐려져서 표시는 여기서 찾는다
+async function readPart(src, side, c){
+  if (!c) { const im = new Image(); im.src = src; await im.decode(); c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0); }
   let m = null; try { m = await markJob('read', c, side); } catch {}
   if (m?.ok) { const z = m.sheet, k = document.createElement('canvas'); k.width = z.w; k.height = z.h; const x = k.getContext('2d'), o = x.createImageData(z.w, z.h); for (let i = 0; i < z.g.length; i++) { o.data[i * 4] = o.data[i * 4 + 1] = o.data[i * 4 + 2] = z.g[i]; o.data[i * 4 + 3] = 255; } x.putImageData(o, 0, 0); x.font = `bold ${z.size}px Arial, sans-serif`; x.textBaseline = 'middle'; x.textAlign = 'right'; x.fillStyle = '#000'; for (const [n, a, b] of z.tags) x.fillText(`[${n + 10}]`, a, b);
     const r = fromMarks(m, await ocr(k.toDataURL('image/jpeg', .76))); if (r) return r; }
@@ -1007,8 +1008,9 @@ async function readShot(id){
   const s = await shotGet(id); if (!s) return;
   const set = async f => { const c = await shotGet(id); if (!c || c.ver !== s.ver) return; f(c); await shotPut(c); refreshChk(id); };
   if (ocrOff || !navigator.onLine || !cfg) return set(c => c.ocr = 'off');
+  const raw = RAW.get(id); RAW.delete(id);
   try {
-    const out = await Promise.all(s.parts.map((im, i) => readPart(im, sideOf(s.two, i))));
+    const out = await Promise.all(s.parts.map((im, i) => readPart(im, sideOf(s.two, i), raw?.[i])));
     if (out.length === 2) { if (out[0].n && !out[1].n) out[1].n = out[0].n + 1; if (out[1].n && !out[0].n) out[0].n = out[1].n - 1; }
     await set(c => { c.pages = out; c.ocr = 'ok'; });
   } catch { ocrOff = true; await set(c => c.ocr = 'off'); }
@@ -1058,7 +1060,7 @@ function refreshChk(id){ if ($('#chk').hidden) return; if (chkMode === 'one' && 
 async function redo(s, f){ // 돌리기·나누기: 저장한 사진에서 다시 만든다
   const im = new Image(); im.src = s.photo; await im.decode(); const a = f(PageScan.analyze(im, false)), p = PageScan.prepare(im, a, 2200, true);
   Object.assign(s, { photo: p.tint.toDataURL('image/jpeg', .8), parts: p.color.map(c => c.toDataURL('image/jpeg', .84)), two: a.two, pages: p.parts.map(() => ({ n: null, lines: [] })), ocr: 'wait', ver: (s.ver || 0) + 1 });
-  await shotPut(s); chkSide = 0; await drawOne(); readShot(s.id);
+  RAW.set(s.id, p.color); await shotPut(s); chkSide = 0; await drawOne(); readShot(s.id);
 }
 $('#chk').addEventListener('change', async e => {
   if (e.target.id === 'pgLater') LS.set('pgEach', !e.target.checked);
