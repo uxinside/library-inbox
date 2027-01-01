@@ -296,7 +296,7 @@ let PRES = LS.get('pres', []);
 let LIB0 = LS.get('lib', {at:'', books:[]}), PEND = LS.get('pend', []), LIB = LIB0;
 const byIsbn = () => { const m = new Map(); for (const b of LIB.books) if (b[0]) m.set(b[0], b); return m; };
 let ISBN = byIsbn();
-const VER = 'inbox-v38'; const RFIX = true; let libAt = 0;
+const VER = 'inbox-v39'; const RFIX = true; let libAt = 0;
 async function loadLib(){
   if (!cfg) return false;
   try { const r = await fetch(`${cfg.url}?action=list&key=${encodeURIComponent(cfg.key)}&t=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(30000) }); const j = await r.json(); if (j.ok && j.pages) { PRES = j.pages; LS.set('pres', PRES); } if (j.ok && j.list) { LIB0 = j.list; LS.set('lib', LIB0); if (j.pend) { PEND = j.pend; LS.set('pend', PEND); } applyLib(); libAt = Date.now(); fillInfo(); return true; } } catch {}
@@ -851,7 +851,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-book]'); if (!t) return;
   const b = books().find(x => (x.isbn||x.title) === t.dataset.book); if (!b) return;
   const acts = b.status==='위시' ? `<button class="btn acc grow" type="button" data-act2="구입">샀어요</button>`
-    : (b.status==='읽는 중' || b.status==='멈춤') ? `<button class="btn acc grow" type="button" data-act2="진도">몇 쪽까지 읽었어요</button><button class="btn grow" type="button" data-act2="완독">다 읽었어요</button><button class="btn grow" type="button" data-act2="중단">그만 읽을래요</button>`
+    : (b.status==='읽는 중' || b.status==='멈춤') ? `<button class="btn acc grow" type="button" data-act2="진도">쪽수 적기</button><button class="btn grow" type="button" data-act2="완독">다 읽었어요</button><button class="btn grow" type="button" data-act2="중단">그만 읽을래요</button>`
     : `<button class="btn acc grow" type="button" data-act2="시작">${b.done ? '다시 읽기 시작' : '읽기 시작'}</button>`;
   openSheet(`<div class="bk">${b.cover?`<img src="${esc(b.cover)}" alt="">`:`<div class="ph" style="background:${colOf(b.title)};color:#fff">${esc([...b.title][0]||'')}</div>`}<div><span class="tag ${b.status==='위시'?'t-wish':'t-yes'}">${esc(b.status)}</span><b>${esc(b.title)}</b><small>${esc(b.author)}</small></div></div>
     <dl class="dl">${[['출판사',b.pub],['주제',b.genre],['ISBN',b.isbn],['들인 날',dot(b.in)],['시작',dot(b.start)],['진도',progTxt(b)],['장별 정리',b.chN?`${b.chN}장 중 ${b.chD}장`:''],['완독',dot(b.done)],['만족도',b.rate?b.rate+'점 (10점 만점)':RFIX&&b.done?'아직 없어요':'']].filter(x=>x[1]).map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}${RFIX&&k==='만족도'?`<button class="rfix" type="button" id="rFix" aria-expanded="false">${b.rate?'고치기':'남기기'}</button>`:''}</dd>`).join('')}</dl>
@@ -863,7 +863,7 @@ document.addEventListener('click', e => {
     <div class="row" id="bkPg" hidden></div>
     <div class="row"><button class="btn grow" type="button" data-close>닫기</button></div>
     <p>오늘 날짜로 기록하고, 이 앱에는 바로, 큰 화면 앱에는 밤에 들어가요.</p>`);
-  kept(bkey(b)).then(L => { const r = $('#bkPg'); if (r && L.length) { r.hidden = false; r.innerHTML = `<button class="btn grow" type="button" data-hist="${esc(bkey(b))}">찍은 페이지 ${L.reduce((n, s) => n + s.pages.length, 0)}쪽 보기</button>`; } }).catch(() => {});
+  kept(bkey(b)).then(L => { const r = $('#bkPg'); if (r && L.length) { r.hidden = false; r.innerHTML = `<button class="btn grow" type="button" data-hist="${esc(bkey(b))}">찍은 페이지 ${L.reduce((n, s) => n + s.pages.length, 0)}쪽 보기${L.some(s => s.state === 'draft') ? ' (등록 전 포함)' : ''}</button>`; } }).catch(() => {});
   const today = new Date(Date.now() + 9*3600e3).toISOString().slice(0,10);
   const mark = (kind, extra={}) => {
     enqueue({ kind, isbn:b.isbn, title:b.title, author:b.author, ...extra });
@@ -914,7 +914,8 @@ const shotPut = s => tx('readwrite', o => o.put(s)), shotDel = id => tx('readwri
 
 const PV = $('#pv'); let PB = null, pTimer = null, pBusy = false, lastFlip = false, camTok = 0;
 const drafts = async () => (await shotsAll()).filter(x => x.state === 'draft' && x.book.key === PB.key);
-async function openCam(k){
+const MV = 2; // 표시 찾는 방식의 판. 이보다 옛날에 읽은 사진은 다시 뽑을 수 있다
+async function openCam(k){ chkFrom = '';
   const b = k ? findBook(k) : null; if (b) PB = { key: bkey(b), id: b.id, isbn: b.isbn, title: b.title, author: b.author }; if (!PB) return;
   LS.set('pgLast', { ...LS.get('pgLast', {}), [PB.key]: Date.now() });
   closeSheetQuiet(); stopCam(); $('#chk').hidden = true; $('#cam').hidden = false; $('#camT').textContent = PB.title; camCount();
@@ -1024,7 +1025,7 @@ async function readShot(id){
   try {
     const out = await Promise.all(s.parts.map((im, i) => readPart(im, sideOf(s.two, i), raw?.[i])));
     if (out.length === 2) { if (out[0].n && !out[1].n) out[1].n = out[0].n + 1; if (out[1].n && !out[0].n) out[0].n = out[1].n - 1; }
-    await set(c => { c.pages = out; c.ocr = 'ok'; });
+    await set(c => { c.pages = out; c.ocr = 'ok'; c.mv = MV; });
   } catch { ocrOff = true; await set(c => c.ocr = 'off'); }
 }
 // 뽑은 곳 카드
@@ -1053,15 +1054,16 @@ async function drawOne(){
     <div class="mini"><button type="button" data-c="flip">위아래 뒤집기</button><button type="button" data-c="turn">옆으로 돌리기</button><button type="button" data-c="split">${s.two ? '한 쪽으로 보기' : '두 쪽으로 나누기'}</button></div></details>
   </div>
   <div class="foot"><label style="display:flex;align-items:center;gap:10px;min-height:36px;font-size:13px;color:var(--mute)"><input type="checkbox" id="pgLater" ${LS.get('pgEach', true) ? '' : 'checked'} style="width:20px;height:20px;accent-color:#5b7bff">다음부터는 다 찍고 한번에 볼게요</label>
-    <div class="two"><button class="big2" type="button" data-c="re">다시 찍기</button><button class="big1" type="button" data-c="next">맞아요, 다음 쪽</button></div></div>`;
+    <div class="two"><button class="big2" type="button" data-c="re">다시 찍기</button><button class="big1" type="button" data-c="${chkFrom ? 'all' : 'next'}">${chkFrom ? '맞아요' : '맞아요, 다음 쪽'}</button></div></div>`;
   el.children[1].scrollTop = sc;
 }
 async function openAll(){ chkMode = 'all'; closeCam(); await drawAll(); }
 async function drawAll(){
   if (!PB) return; const d = await drafts(), el = $('#chk'), sc = chkMode === 'all' ? el.children[1]?.scrollTop || 0 : 0; el.hidden = false; const n = d.reduce((s, x) => s + x.pages.length, 0), bad = d.filter(x => x.warn).length, wait = d.filter(x => x.ocr === 'wait').length;
   if (!n) { el.hidden = true; return openCam(PB.key); }
-  el.innerHTML = `<div class="chead"><button class="ic" type="button" data-c="cam" aria-label="카메라로"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>${esc(PB.title)}</b><span>${d.length}장</span></div>
+  el.innerHTML = `<div class="chead"><button class="ic" type="button" data-c="out" aria-label="${chkFrom ? '닫기' : '카메라로'}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>${esc(PB.title)}</b><span>${d.length}장</span></div>
   <div><h2>${n}쪽을 찍었어요</h2><p class="mut">${bad ? `<span class="wtag">확인할 사진 ${bad}장</span> ` : ''}${wait ? `${wait}장은 글을 읽는 중이에요.` : d.some(x => x.ocr === 'ok') ? '표시한 곳만 뽑았어요. 밤에 Claude가 압축해서 노트에 넣어요.' : nightTxt}</p>
+    ${d.some(s => s.ocr !== 'wait' && s.mv !== MV) ? '<div class="qbanner"><span>전에 찍은 사진은 예전 방식으로 읽었어요</span><button type="button" class="btn" data-c="again">다시 뽑기</button></div>' : ''}
     ${[...d].sort((a, b) => !!b.warn - !!a.warn).map(s => `<div class="shotrow ${s.warn ? 'bad' : ''}"><button class="th" type="button" data-open="${s.id}" aria-label="크게 보기"><img class="pimg" src="${s.photo}" alt=""></button><div>${s.warn ? `<span class="wtag">${esc(s.warn)}</span><br>` : ''}<b>${s.pages[0].n ? s.pages.map(p => p.n).filter(Boolean).join('~') + '쪽' : s.two ? '두 쪽' : '한 쪽'}</b>
       ${s.ocr === 'ok' ? s.pages.map(p => p.marks?.length ? marksHTML(p) : `<p style="color:var(--mute)">${p.lines.some(l => l.m) ? p.lines.filter(l => l.m).map(l => `<mark>${esc(l.t)}</mark>`).join(' ') : '펜 표시를 못 찾았어요'}</p>`).join('') : `<p style="color:var(--mute)">${s.ocr === 'wait' ? '글을 읽는 중…' : '글은 오늘 밤에 읽어요'}</p>`}
       <div class="mini"><button type="button" data-open="${s.id}">크게 보기</button><button type="button" data-rm="${s.id}">빼기</button></div></div></div>`).join('')}</div>
@@ -1090,6 +1092,8 @@ $('#chk').addEventListener('click', async e => {
   if (t.dataset.mx) { const s = await shotGet(chkId); const g = s.pages[chkSide], [z] = g.marks.splice(+t.dataset.mx, 1); g.drop = [...(g.drop || []), z.t.map(x => x[0]).join('').slice(0, 80)]; await shotPut(s); return drawOne(); }
   if (t.dataset.ln) { const s = await shotGet(chkId), l = s.pages[chkSide].lines[+t.dataset.ln]; l.m = !l.m; await shotPut(s); t.setAttribute('aria-pressed', l.m); return; }
   if (c === 'all') return openAll();
+  if (c === 'out') return chkFrom ? history.back() : openCam();
+  if (c === 'again') { t.disabled = true; for (const s of await drafts()) if (s.mv !== MV) { s.ocr = 'wait'; s.ver = (s.ver || 0) + 1; await shotPut(s); } ocrOff = false; await drawAll(); for (const s of await drafts()) if (s.ocr === 'wait') await readShot(s.id); return; }
   if (c === 'cam' || c === 'next') return openCam();
   if (c === 're') { await shotDel(chkId); return openCam(); }
   if (c === 'flip') { const s = await shotGet(chkId); lastFlip = !lastFlip; return redo(s, a => ({ ...a, side: false, flip: true, two: s.two })); }
@@ -1111,21 +1115,22 @@ async function sendPages(){
 async function paintQ(){ const n = (await shotsAll()).filter(x => x.state === 'ready').length; const el = $('#pwait'); if (el) el.innerHTML = n ? `<div class="qbanner"><span>보낼 페이지 사진 ${n}장이 폰에 있어요</span><button type="button" class="btn" id="pSendNow">보내기</button></div>` : ''; }
 // ---------- 찍은 페이지 다시 보기 (폰에 남긴 것. 사진은 노트로 옮기고 7일 뒤 지우고 글은 남긴다)
 let hView = '', hBook = '';
-const kept = async k => (await shotsAll()).filter(x => x.state !== 'draft' && (!k || x.book.key === k)).reverse();
+const kept = async k => (await shotsAll()).filter(x => !k || x.book.key === k).reverse().sort((a, b) => (b.state === 'draft') - (a.state === 'draft'));
 const hPg = s => { const n = s.pages.map(p => p.n).filter(Boolean); return n.length ? [...new Set(n)].join('~') + '쪽' : s.two ? '두 쪽' : '한 쪽'; };
 const hN = s => s.pages.reduce((n, p) => n + (p.marks ? p.marks.length : p.lines.filter(l => l.m).length), 0);
 const hDay = s => { const d = new Date(s.at), t = new Date(); return d.toDateString() === t.toDateString() ? '오늘' : `${d.getMonth() + 1}월 ${d.getDate()}일`; };
+const hDr = s => s.state === 'draft' ? '등록 전' : hDay(s);
 const hSt = s => s.done ? '노트에 정리했어요' : s.state === 'ready' ? '아직 보내지 못했어요' : '다음 정리 때 노트에 옮겨요';
 const hIm = s => `<span class="im" ${s.photo ? `style="background-image:url(${s.photo})"` : ''}></span>`;
 async function keepSync(){ for (const s of await shotsAll()) { if (s.state !== 'sent') continue; const r = PRES.find(x => x.id === s.id); let ch = false;
   if (r && r.status === '완료' && (!s.done || s.done.keep !== !!r.keep || s.done.note !== r.note)) { s.done = { at: r.at, note: r.note || '', keep: !!r.keep }; ch = true; }
   if (s.photo && s.done && !s.done.keep && Date.now() - new Date(s.done.at) > 7 * 864e5) { s.photo = ''; ch = true; } if (ch) await shotPut(s); } }
-async function paintPg(){ const el = $('#hpg'); if (!el) return; try { await keepSync(); const L = await kept(); if (!$('#hpg')) return; $('#hpg').innerHTML = L.length ? hsec('h-pages', '찍은 페이지', '<button type="button" data-hist="">모두 보기</button>', `<div class="pstrip">${L.slice(0, 8).map(s => `<button type="button" data-hv="${s.id}">${hIm(s)}<b>${esc(s.book.title)}</b><small>${hPg(s)}, ${hDay(s)}</small></button>`).join('')}</div>`) : ''; } catch {} }
+async function paintPg(){ const el = $('#hpg'); if (!el) return; try { await keepSync(); const L = await kept(); if (!$('#hpg')) return; $('#hpg').innerHTML = L.length ? hsec('h-pages', '찍은 페이지', '<button type="button" data-hist="">모두 보기</button>', `<div class="pstrip">${L.slice(0, 8).map(s => `<button type="button" data-hv="${s.id}">${hIm(s)}<b>${esc(s.book.title)}</b><small>${hPg(s)}, ${hDr(s)}</small></button>`).join('')}</div>`) : ''; } catch {} }
 const hHead = t => `<div class="chead"><button class="ic" type="button" data-hx aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>${esc(t)}</b><span></span></div>`;
 async function drawHist(){
   const el = $('#hist'), L = await kept(hBook); el.hidden = false;
-  el.innerHTML = `${hHead(hBook && L[0] ? L[0].book.title : '찍은 페이지')}<div><h2>${L.reduce((n, s) => n + s.pages.length, 0)}쪽을 찍었어요</h2><p class="mut">사진은 노트에 옮기고 7일 뒤에 지워요. 뽑은 글은 남아 있어요.</p>
-    ${L.map(s => `<button class="hrow" type="button" data-hv="${s.id}">${hIm(s)}<span><b>${hBook ? hPg(s) : esc(s.book.title)}</b><small>${hBook ? '' : hPg(s) + ', '}${hDay(s)}, 표시 ${hN(s)}곳</small><span class="tx">${esc(s.pages.flatMap(p => p.marks ? p.marks.map(k => k.t.map(x => x[0]).join('')) : p.lines.filter(l => l.m).map(l => l.t)).join(' ').slice(0, 120))}</span></span></button>`).join('') || '<p class="mut">아직 등록한 페이지가 없어요.</p>'}</div>`;
+  el.innerHTML = `${hHead(hBook && L[0] ? L[0].book.title : '찍은 페이지')}<div><h2>${L.reduce((n, s) => n + s.pages.length, 0)}쪽을 찍었어요</h2><p class="mut">${L.some(s => s.state === 'draft') ? '등록 전 사진은 눌러서 확인하고 등록해 주세요. ' : ''}사진은 노트에 옮기고 7일 뒤에 지워요. 뽑은 글은 남아 있어요.</p>
+    ${L.map(s => `<button class="hrow" type="button" data-hv="${s.id}">${hIm(s)}<span><b>${hBook ? hPg(s) : esc(s.book.title)}</b><small>${hBook ? '' : hPg(s) + ', '}${hDr(s)}, 표시 ${hN(s)}곳</small><span class="tx">${esc(s.pages.flatMap(p => p.marks ? p.marks.map(k => k.t.map(x => x[0]).join('')) : p.lines.filter(l => l.m).map(l => l.t)).join(' ').slice(0, 120))}</span></span></button>`).join('') || '<p class="mut">아직 등록한 페이지가 없어요.</p>'}</div>`;
 }
 async function drawView(){
   const s = await shotGet(hView); if (!s) return drawHist(); const el = $('#hist'); el.hidden = false;
@@ -1134,16 +1139,19 @@ async function drawView(){
     ${s.pages.map((p, i) => `${s.two ? `<h3 style="font-size:15px;margin:20px 0 4px">${pname(s, i)}</h3>` : ''}${p.marks?.length ? marksHTML(p) : p.lines.some(l => l.m) ? p.lines.filter(l => l.m).map(l => `<div class="mk kN"><p>${esc(l.t)}</p></div>`).join('') : `<p class="mut">${s.ocr === 'ok' ? '표시한 곳이 없어요.' : nightTxt}</p>`}${p.lines.length ? `<details class="full"><summary>본문 전체</summary><p style="font-size:14px;line-height:1.75;margin:0">${p.lines.map(l => esc(l.t)).join(' ')}</p></details>` : ''}`).join('')}
     ${s.done?.note ? `<div class="mini" style="margin-top:16px"><a class="btn" style="display:inline-flex;align-items:center;color:inherit;text-decoration:none" href="obsidian://open?vault=ReaDelight&file=${encodeURIComponent(s.done.note)}">노트 열기</a></div>` : ''}</div>`;
 }
+let chkFrom = '';
+function openDraft(id){ chkFrom = 'view'; layPush('chk'); id ? openOne(id) : openAll(); }
 const layPush = k => history.pushState({ lay: k }, '');
 function openHist(k){ hBook = k || ''; hView = ''; $('#sheet').hidden = true; layPush('hist'); drawHist(); }
 function openView(id){ hView = id; layPush('view'); drawView(); }
 function openBig(src, title, whole){ const el = $('#big'); el.classList.remove('z'); el.innerHTML = `${hHead(title)}<div class="bs"><img src="${src}" alt="찍은 페이지"></div>`; if (navigator.canShare) { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.textContent = '사진 보내기'; el.querySelector('.chead span').append(b); b.onclick = async () => { try { const f = new File([await (await fetch(whole || src)).blob()], '찍은페이지.jpg', { type: 'image/jpeg' }); if (navigator.canShare({ files: [f] })) await navigator.share({ files: [f] }); } catch {} }; } el.hidden = false; layPush('big'); }
 // 뒤로 가기 한 번에 한 겹씩 닫는다
-function layPop(){ if (!$('#big').hidden) { $('#big').hidden = true; $('#big').innerHTML = ''; return true; } if ($('#hist').hidden) return false; if (hView && history.state?.lay === 'hist') { hView = ''; drawHist(); return true; } hView = ''; $('#hist').hidden = true; $('#hist').innerHTML = ''; return true; }
+function layPop(){ if (!$('#big').hidden) { $('#big').hidden = true; $('#big').innerHTML = ''; return true; } if ($('#hist').hidden) { if (chkFrom && !$('#chk').hidden) { chkFrom = ''; $('#chk').hidden = true; if (!$('#vHome').hidden) renderHome(); return true; } return false; } if (hView && history.state?.lay === 'hist') { hView = ''; drawHist(); return true; } hView = ''; $('#hist').hidden = true; $('#hist').innerHTML = ''; return true; }
 document.addEventListener('click', async e => { const q = a => e.target.closest(a); let b;
   if (q('[data-hx]')) return history.back();
   if (b = q('[data-hist]')) return openHist(b.dataset.hist);
-  if (b = q('[data-hv]')) return openView(b.dataset.hv);
+  if (b = q('[data-hv]')) { const s = await shotGet(b.dataset.hv); if (!s) return; if (s.state !== 'draft') return openView(s.id);
+    PB = s.book; const back = !$('#hist').hidden; if (back) { addEventListener('popstate', () => setTimeout(() => openDraft(s.id)), { once: true }); return history.back(); } return openDraft(s.id); }
   if (q('[data-hbig]')) { const s = await shotGet(hView); return openBig(s.photo, s.book.title); }
   if (e.target.matches('#big img')) { const el = $('#big'), bx = el.querySelector('.bs'), r = e.target.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height; el.classList.toggle('z'); const n = e.target.getBoundingClientRect(); bx.scrollLeft = fx * n.width - bx.clientWidth / 2; bx.scrollTop = fy * n.height - bx.clientHeight / 2; }
 });
