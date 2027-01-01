@@ -81,6 +81,8 @@
     // 위아래: 문단 끝 줄은 오른쪽이 비고, 밑줄은 글줄 아래쪽에 붙는다 (+면 바로 놓임)
     let up = 0; for (const r of rows) { const a = Math.max(0, r.x0 - Lx(r.c)) / pitch, b = Math.max(0, Rx(r.c) - r.x1) / pitch; up += Math.min(b, 8) - Math.min(a, 8) * 1.1; }
     for (const u of unders) { const r = rows[u.row], n = rows[u.row + 1], da = u.y - r.y1, db = n ? n.y0 - u.y : 99; if (n && n.c - r.c < pitch * 1.4) up += (db - da) / pitch * 14; }
+    // 펜이 옅어 끊긴 밑줄 잇기
+    unders.sort((a, b) => a.row - b.row || a.x0 - b.x0); for (let k = unders.length - 1; k > 0; k--) { const a = unders[k - 1], b = unders[k]; if (a.row === b.row && a.c === b.c && b.x0 - a.x1 < pitch * 1.1 && Math.abs(a.y - b.y) < pitch * .22) { a.x1 = Math.max(a.x1, b.x1); a.px = a.px.concat(b.px); unders.splice(k, 1); } }
     for (const b of BR) { const a = b.px.filter(j => C[j] === b.c).map(j => { const x = j % W, y = (j / W) | 0, sy = clamp(Math.round(y + shift(x, y)), 0, H - 1); return sat[sy * W + x]; }).sort((p, q) => p - q); b.s = a.length ? a[Math.floor(a.length * .7)] : 0; }
     for (let k = BR.length - 1; k >= 0; k--) if (BR[k].s < (BR[k].c === 2 ? .13 : .06)) BR.splice(k, 1);
     return { ok: true, up, W, H, pitch, tl, tr, rows, bars: BR.filter(b => b.rows.length).sort((a, b) => a.y0 - b.y0), unders: unders.sort((a, b) => a.y - b.y), I, C, shift, L: Lx, R: Rx };

@@ -290,7 +290,7 @@ let PRES = LS.get('pres', []);
 let LIB0 = LS.get('lib', {at:'', books:[]}), PEND = LS.get('pend', []), LIB = LIB0;
 const byIsbn = () => { const m = new Map(); for (const b of LIB.books) if (b[0]) m.set(b[0], b); return m; };
 let ISBN = byIsbn();
-const VER = 'inbox-v32'; const RFIX = true; let libAt = 0;
+const VER = 'inbox-v33'; const RFIX = true; let libAt = 0;
 async function loadLib(){
   if (!cfg) return false;
   try { const r = await fetch(`${cfg.url}?action=list&key=${encodeURIComponent(cfg.key)}&t=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(30000) }); const j = await r.json(); if (j.ok && j.pages) { PRES = j.pages; LS.set('pres', PRES); } if (j.ok && j.list) { LIB0 = j.list; LS.set('lib', LIB0); if (j.pend) { PEND = j.pend; LS.set('pend', PEND); } applyLib(); libAt = Date.now(); fillInfo(); return true; } } catch {}
@@ -977,11 +977,11 @@ function wordSpan(t, a, b){
   for (const w of t.split(/(\s+)/)) { const n = [...w].reduce((x, c) => x + cw(c), 0), x0 = p / W, x1 = (p + n) / W; if (w.trim()) { const ov = Math.min(b, x1) - Math.max(a, x0); if (ov > (x1 - x0) * .45) { if (s < 0) s = i; e = i + w.length; } } p += n; i += w.length; }
   return s < 0 ? null : [s, e];
 }
-const GLUE = /^(은|는|이|가|을|를|의|에|와|과|도|로|만|고|다|지|며|면|서|니|나|던|야|요|까|들|적|인|할|한|했|에서|에게|으로|까지|부터|처럼|라고|이라|습니다|니다|입니다|했다|이다|었다|았다|였다|겠다|하다|하고|하는|들은|들이|들의|들을|들에)["'”’)\].,?!]*$/;
+const GLUE = /^(은|는|이|가|을|를|의|에|와|과|도|로|만|고|다|지|며|면|서|니|나|던|야|요|까|들|적|인|할|한|에서|에게|으로|까지|부터|처럼|라고|이라|습니다|니다|입니다|이다|었다|았다|였다|겠다|들은|들이|들의|들을|들에)["'”’)\].,?!]*$/;
 const glue = (a, b) => !a || !b ? '' : /[.?!,:;”’"')\]]$/.test(a) || !GLUE.test(b.split(' ')[0]) ? ' ' : '';
 function fromMarks(m, txt){ // 번호로 나눈 글을 글줄에 맞춰 놓고, 표시한 곳만 뽑는다
   const T = {}, parts = String(txt).replace(/\s+/g, ' ').split(/\[\s?(\d{2})\s?[\])]/); for (let i = 1; i < parts.length; i += 2) T[+parts[i]] = ((T[+parts[i]] || '') + ' ' + parts[i + 1]).trim();
-  const n = m.rows.length, row = m.rows.map((_, k) => (T[k + 10] || '').replace(/\s*[|V★✓]\s*$/, '').trim()); if (row.filter(Boolean).length < n * .6) return null;
+  const n = m.rows.length, row = m.rows.map((_, k) => (T[k + 10] || '').replace(/\s*[|ᅵᅡ!\/V★✓]\s*$/, '').replace(/^(?:[|ᅵᅡ!\/\]\[:.,]\s*)+/, '').replace(/^[A-Z](?=[가-힣])/, '').trim()); if (row.filter(Boolean).length < n * .6) return null;
   for (let k = 0; k < n; k++) if (!row[k]) { let e = k; while (e < n && !row[e]) e++; if (e < n && e - k < 7 && [...row[e]].length > 52) { const ws = m.rows.slice(k, e + 1).map(r => r.x1 - r.x0), tot = ws.reduce((a, b) => a + b, 0), src = row[e]; let p = 0; for (let q = k; q <= e; q++) { const z = wordSpan(src, p / tot, (p + ws[q - k]) / tot); row[q] = z ? src.slice(...z) : ''; p += ws[q - k]; } } k = e; }
   const U = row.map(() => []); for (const u of m.unders) { const r = m.rows[u.row], z = wordSpan(row[u.row], (u.x0 - r.x0) / (r.x1 - r.x0), (u.x1 - r.x0) / (r.x1 - r.x0)); if (z) U[u.row].push(z); }
   // 이어진 글: [글, 밑줄 여부] 조각으로
@@ -1071,7 +1071,7 @@ $('#chk').addEventListener('click', async e => {
   if (t.dataset.side) { chkSide = +t.dataset.side; return drawOne(); }
   if (t.dataset.mk) { const k = $('#kp' + t.dataset.mk); k.hidden = !k.hidden; t.setAttribute('aria-expanded', !k.hidden); return; }
   if (t.dataset.mc) { const s = await shotGet(chkId); s.pages[chkSide].marks[+t.dataset.mc].c = t.dataset.c2; await shotPut(s); return drawOne(); }
-  if (t.dataset.mx) { const s = await shotGet(chkId); s.pages[chkSide].marks.splice(+t.dataset.mx, 1); await shotPut(s); return drawOne(); }
+  if (t.dataset.mx) { const s = await shotGet(chkId); const g = s.pages[chkSide], [z] = g.marks.splice(+t.dataset.mx, 1); g.drop = [...(g.drop || []), z.t.map(x => x[0]).join('').slice(0, 80)]; await shotPut(s); return drawOne(); }
   if (t.dataset.ln) { const s = await shotGet(chkId), l = s.pages[chkSide].lines[+t.dataset.ln]; l.m = !l.m; await shotPut(s); t.setAttribute('aria-pressed', l.m); return; }
   if (c === 'all') return openAll();
   if (c === 'cam' || c === 'next') return openCam();
