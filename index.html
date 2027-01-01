@@ -290,7 +290,7 @@ let PRES = LS.get('pres', []);
 let LIB0 = LS.get('lib', {at:'', books:[]}), PEND = LS.get('pend', []), LIB = LIB0;
 const byIsbn = () => { const m = new Map(); for (const b of LIB.books) if (b[0]) m.set(b[0], b); return m; };
 let ISBN = byIsbn();
-const VER = 'inbox-v35'; const RFIX = true; let libAt = 0;
+const VER = 'inbox-v36'; const RFIX = true; let libAt = 0;
 async function loadLib(){
   if (!cfg) return false;
   try { const r = await fetch(`${cfg.url}?action=list&key=${encodeURIComponent(cfg.key)}&t=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(30000) }); const j = await r.json(); if (j.ok && j.pages) { PRES = j.pages; LS.set('pres', PRES); } if (j.ok && j.list) { LIB0 = j.list; LS.set('lib', LIB0); if (j.pend) { PEND = j.pend; LS.set('pend', PEND); } applyLib(); libAt = Date.now(); fillInfo(); return true; } } catch {}
@@ -986,7 +986,7 @@ function fromMarks(m, txt){ // 번호로 나눈 글을 글줄에 맞춰 놓고, 
   const U = row.map(() => []); for (const u of m.unders) { const r = m.rows[u.row], z = wordSpan(row[u.row], (u.x0 - r.x0) / (r.x1 - r.x0), (u.x1 - r.x0) / (r.x1 - r.x0)); if (z) U[u.row].push(z); }
   // 이어진 글: [글, 밑줄 여부] 조각으로
   const run = L => { const o = []; let prev = ''; for (const k of L) { if (!row[k]) continue; const g = m.rows[k - 1]?.end && prev ? ' ' : glue(prev, row[k]); const on = i => U[k].some(z => i >= z[0] && i < z[1]), last = o[o.length - 1]; if (g && last) { if (last[1] && on(0)) last[0] += g; else o.push([g, 0]); } for (let i = 0; i < row[k].length; i++) { const f = on(i) ? 1 : 0, t = o[o.length - 1]; if (t && t[1] === f) t[0] += row[k][i]; else o.push([row[k][i], f]); } prev = row[k]; } return o; };
-  const inBar = new Set(), marks = m.bars.map((b, bi) => { if (b.weak && !b.rows.some(k => U[k].length) && ![0, 1, 2].some(q => /^[PCSDQE$5]$/i.test(T[60 + bi * 3 + q] || ''))) return { t: [] }; b.rows.forEach(k => inBar.add(k)); const raw = [0, 1, 2].map(q => T[60 + bi * 3 + q] || '').join(' ').toUpperCase().replace(/[$5]/g, 'S'), c = (raw.match(/[PCSDQE]/) || [b.c === 2 ? 'P' : ''])[0]; return { c, r: [b.rows[0], b.rows[b.rows.length - 1]], t: run(b.rows) }; }).filter(x => x.t.length);
+  const inBar = new Set(), marks = m.bars.map((b, bi) => { if (b.weak && !b.rows.some(k => U[k].length) && ![0, 1, 2].some(q => /^[PCSDQE$5]$/i.test(T[60 + bi * 3 + q] || ''))) return { t: [] }; b.rows.forEach(k => inBar.add(k)); const raw = [0, 1, 2].map(q => T[60 + bi * 3 + q] || '').join(' ').toUpperCase().replace(/[$5]/g, 'S').replace(/^\s*[FРᑭ]\s*$/, 'P'), c = (raw.match(/[PCSDQE]/) || [b.c === 2 ? 'P' : ''])[0]; return { c, r: [b.rows[0], b.rows[b.rows.length - 1]], t: run(b.rows) }; }).filter(x => x.t.length);
   let g = []; const flush = () => { if (g.length) { const t = run(g).filter(x => x[1]).map(x => [x[0].trim(), 1]); if (t.reduce((n, x) => n + x[0].length, 0) > 5) marks.push({ c: '', r: [g[0], g[g.length - 1]], t: t.flatMap((x, i) => i ? [[' … ', 0], x] : [x]), u: 1 }); } g = []; };
   for (let k = 0; k < n; k++) { if (!inBar.has(k) && U[k].length) { if (g.length && k - g[g.length - 1] > 1) flush(); g.push(k); } } flush();
   marks.sort((a, b) => a.r[0] - b.r[0]);
