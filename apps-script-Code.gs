@@ -170,8 +170,10 @@ function ocr_(data) { return ocrBlob_(img_(data, 'ocr.jpg')); }
 function ocrBlob_(blob) {
   const f = Drive.Files.create({ name: '작은도서관_글자인식_임시', mimeType: 'application/vnd.google-apps.document' }, blob, { ocrLanguage: 'ko', fields: 'id' });
   try {
-    const r = Drive.Files.export(f.id, 'text/plain', { alt: 'media' });
-    return (typeof r === 'string' ? r : r.getDataAsString ? r.getDataAsString('UTF-8') : String(r)).replace(/^\uFEFF/, '');
+    // Drive.Files.export 는 성공해도 오류를 내는 일이 있어 주소로 직접 받는다
+    const r = UrlFetchApp.fetch('https://www.googleapis.com/drive/v3/files/' + f.id + '/export?mimeType=text/plain', { headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) throw new Error('export ' + r.getResponseCode());
+    return r.getContentText('UTF-8').replace(/^\uFEFF/, '').replace(/^_{5,}\s*/, '');
   } finally { try { Drive.Files.remove(f.id); } catch (e) {} }
 }
 // page: {id, at, bookId, isbn, title, pages:[{n, lines:[{t, m}], memo}], photo}
